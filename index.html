@@ -284,11 +284,11 @@
         .range-grid > div { flex: 1; }
         .preset-wrap { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 
-        .paste-drawer {
+        .paste-box {
             background: #f8fafc;
-            border: 1px dashed #cbd5e1;
-            border-radius: 10px;
-            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px;
             margin-bottom: 14px;
         }
 
@@ -333,31 +333,31 @@
     <div id="auth-overlay">
         <div class="auth-card">
             <h2>Meal & Grocery Planner</h2>
-            <p>Sign in once on this device with an approved Google account. Your session stays active across visits.</p>
-            <button class="btn-primary" onclick="loginWithGoogle()">Continue with Google</button>
+            <p>Sign in with an approved Google account to sync your household menu and calendar.</p>
+            <button type="button" id="google-signin-btn" class="btn-primary">Continue with Google</button>
             <p id="auth-error" style="color:#dc2626; font-size:0.84rem; margin:10px 0 0 0; display:none;"></p>
         </div>
     </div>
 
     <!-- TOP NAV -->
     <div class="nav">
-        <button class="nav-btn active" onclick="openView('calendar', this)">Calendar</button>
-        <button class="nav-btn" id="nav-menu" onclick="openView('menu', this)">Menu</button>
-        <button class="nav-btn" id="nav-cook" onclick="openView('cook', this)">Cook</button>
-        <button class="nav-btn" onclick="openView('groceries', this)">Groceries</button>
-        <button class="nav-btn" id="nav-add" onclick="openNewRecipe(this)">+ Recipe</button>
+        <button type="button" class="nav-btn active" onclick="openView('calendar', this)">Calendar</button>
+        <button type="button" class="nav-btn" id="nav-menu" onclick="openView('menu', this)">Menu</button>
+        <button type="button" class="nav-btn" id="nav-cook" onclick="openView('cook', this)">Cook</button>
+        <button type="button" class="nav-btn" onclick="openView('groceries', this)">Groceries</button>
+        <button type="button" class="nav-btn" id="nav-add" onclick="openNewRecipe(this)">+ Recipe</button>
     </div>
 
     <!-- 1. CALENDAR -->
     <div id="calendar" class="view active">
         <div class="card">
             <div class="cal-top">
-                <button class="btn-soft" onclick="shiftCalendar(-1)">&larr;</button>
+                <button type="button" class="btn-soft" onclick="shiftCalendar(-1)">&larr;</button>
                 <h2 id="cal-title">This Week</h2>
                 <div style="display:flex; gap:4px;">
-                    <button class="btn-soft" onclick="goToday()">Today</button>
-                    <button class="btn-soft" id="cal-mode-btn" onclick="toggleCalMode()">Month</button>
-                    <button class="btn-soft" onclick="shiftCalendar(1)">&rarr;</button>
+                    <button type="button" class="btn-soft" onclick="goToday()">Today</button>
+                    <button type="button" class="btn-soft" id="cal-mode-btn" onclick="toggleCalMode()">Month</button>
+                    <button type="button" class="btn-soft" onclick="shiftCalendar(1)">&rarr;</button>
                 </div>
             </div>
             <div id="week-view" class="week-strip"></div>
@@ -375,7 +375,7 @@
         <div class="card" id="day-view-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                 <h3 id="day-heading" style="margin:0;">Today</h3>
-                <button class="btn-soft" style="background:var(--primary); color:#fff;" onclick="cookSelectedDay()">Cook Day</button>
+                <button type="button" class="btn-soft" style="background:var(--primary); color:#fff;" onclick="cookSelectedDay()">Cook Day</button>
             </div>
             <div id="day-slots"></div>
         </div>
@@ -383,7 +383,7 @@
         <div class="card" id="slot-editor-card" style="display:none; border:2px solid #2563eb;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                 <h3 id="editor-heading" style="margin:0; color:#2563eb;">Edit Meal</h3>
-                <button class="btn-soft" onclick="closeSlotEditor()">Cancel</button>
+                <button type="button" class="btn-soft" onclick="closeSlotEditor()">Cancel</button>
             </div>
             <label for="slot-meal-select">Choose Recipe</label>
             <select id="slot-meal-select" onchange="refreshSlotSides()"></select>
@@ -394,8 +394,8 @@
                 <div id="slot-sides-list" class="check-list"></div>
             </div>
 
-            <button class="btn-primary" onclick="saveSlotMeal()">Save</button>
-            <button class="btn-danger" style="width:100%; margin-top:6px; padding:10px;" onclick="clearSlotMeal()">Clear Slot</button>
+            <button type="button" class="btn-primary" onclick="saveSlotMeal()">Save</button>
+            <button type="button" class="btn-danger" style="width:100%; margin-top:6px; padding:10px;" onclick="clearSlotMeal()">Clear Slot</button>
         </div>
     </div>
 
@@ -403,15 +403,15 @@
     <div id="menu" class="view">
         <input type="search" id="menu-search" placeholder="Search recipes..." oninput="renderMenu()">
         <div class="chips">
-            <button class="chip active" onclick="setFilter('all', this)">All</button>
-            <button class="chip" onclick="setFilter('breakfast', this)">Breakfast</button>
-            <button class="chip" onclick="setFilter('lunch', this)">Lunch</button>
-            <button class="chip" onclick="setFilter('meal', this)">Dinner</button>
-            <button class="chip" onclick="setFilter('side', this)">Sides</button>
+            <button type="button" class="chip active" onclick="setFilter('all', this)">All</button>
+            <button type="button" class="chip" onclick="setFilter('breakfast', this)">Breakfast</button>
+            <button type="button" class="chip" onclick="setFilter('lunch', this)">Lunch</button>
+            <button type="button" class="chip" onclick="setFilter('meal', this)">Dinner</button>
+            <button type="button" class="chip" onclick="setFilter('side', this)">Sides</button>
         </div>
         <div id="menu-list"></div>
         <div style="display:flex; justify-content:flex-end; margin-top:16px; padding:0 4px;">
-            <button class="btn-soft" onclick="logoutUser()">Sign Out</button>
+            <button type="button" class="btn-soft" onclick="logoutUser()">Sign Out</button>
         </div>
     </div>
 
@@ -420,7 +420,7 @@
         <div class="card" style="border:2px solid var(--accent); background:#f0fdf4;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                 <label for="cook-date" style="margin:0; color:#166534;">Date to Cook</label>
-                <button class="btn-soft" style="padding:5px 9px; font-size:0.76rem;" onclick="resetCookChecks()">Reset Checks</button>
+                <button type="button" class="btn-soft" style="padding:5px 9px; font-size:0.76rem;" onclick="resetCookChecks()">Reset Checks</button>
             </div>
             <select id="cook-date" style="margin-bottom:0; font-weight:600;" onchange="renderCookMode()"></select>
         </div>
@@ -432,10 +432,10 @@
         <div class="card">
             <h3>Shopping Dates</h3>
             <div class="preset-wrap">
-                <button class="btn-soft" onclick="applyPreset('week')">Next 7 Days</button>
-                <button class="btn-soft" onclick="applyPreset('nextWeek')">Next Week</button>
-                <button class="btn-soft" onclick="applyPreset('twoWeeks')">14 Days</button>
-                <button class="btn-soft" onclick="applyPreset('month')">This Month</button>
+                <button type="button" class="btn-soft" onclick="applyPreset('week')">Next 7 Days</button>
+                <button type="button" class="btn-soft" onclick="applyPreset('nextWeek')">Next Week</button>
+                <button type="button" class="btn-soft" onclick="applyPreset('twoWeeks')">14 Days</button>
+                <button type="button" class="btn-soft" onclick="applyPreset('month')">This Month</button>
             </div>
             <div class="range-grid">
                 <div>
@@ -453,21 +453,18 @@
         <div class="card" id="g-list">
             <p style="color:var(--muted); margin:0;">No meals scheduled in this date range.</p>
         </div>
-        <button class="btn-primary" onclick="copyShoppingList()">Copy Remaining List</button>
+        <button type="button" class="btn-primary" onclick="copyShoppingList()">Copy Remaining List</button>
     </div>
 
     <!-- 5. ADD / EDIT RECIPE -->
     <div id="add" class="view">
         <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <h3 id="recipe-title" style="margin:0;">New Recipe</h3>
-                <button class="btn-soft" id="toggle-paste-btn" onclick="togglePasteBox()">Paste Text</button>
-            </div>
+            <h3 id="recipe-title" style="margin-bottom:10px;">New Recipe</h3>
 
-            <div id="paste-box" class="paste-drawer" style="display:none;">
-                <label for="raw-recipe-text">Paste recipe text (title, ingredients, steps)</label>
-                <textarea id="raw-recipe-text" rows="5" placeholder="Lemon Herb Chicken&#10;Ingredients:&#10;4 chicken breasts&#10;2 tbsp olive oil&#10;Steps:&#10;Sear chicken 6 mins per side."></textarea>
-                <button class="btn-soft" style="background:var(--primary); color:#fff;" onclick="parsePastedRecipe()">Fill Form Below</button>
+            <div class="paste-box">
+                <label for="raw-recipe-text">Paste Recipe Text (Optional)</label>
+                <textarea id="raw-recipe-text" rows="4" placeholder="Paste recipe title, ingredients, and steps here..."></textarea>
+                <button type="button" class="btn-soft" style="background:var(--primary); color:#fff;" onclick="parsePastedRecipe()">Fill Form Below</button>
             </div>
 
             <label for="r-type">Category</label>
@@ -492,8 +489,8 @@
             <label for="r-steps">Steps (one per line)</label>
             <textarea id="r-steps" rows="3" placeholder="Heat oven to 425°F.&#10;Roast 15 minutes."></textarea>
 
-            <button class="btn-primary" onclick="saveRecipe()">Save Recipe</button>
-            <button class="btn-soft" id="r-cancel" style="width:100%; margin-top:6px; display:none;" onclick="cancelRecipeEdit()">Cancel</button>
+            <button type="button" class="btn-primary" onclick="saveRecipe()">Save Recipe</button>
+            <button type="button" class="btn-soft" id="r-cancel" style="width:100%; margin-top:6px; display:none;" onclick="cancelRecipeEdit()">Cancel</button>
         </div>
     </div>
 
@@ -509,9 +506,9 @@
             </select>
 
             <div class="cal-top" style="margin-bottom:6px;">
-                <button class="btn-soft" onclick="shiftModalMonth(-1)">&larr;</button>
+                <button type="button" class="btn-soft" onclick="shiftModalMonth(-1)">&larr;</button>
                 <strong id="modal-month-label">Month</strong>
-                <button class="btn-soft" onclick="shiftModalMonth(1)">&rarr;</button>
+                <button type="button" class="btn-soft" onclick="shiftModalMonth(1)">&rarr;</button>
             </div>
             <div id="modal-grid" class="month-grid" style="margin-bottom:8px;"></div>
             <div style="text-align:center; font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
@@ -523,8 +520,8 @@
                 <div id="modal-sides-list" class="check-list"></div>
             </div>
 
-            <button class="btn-primary" onclick="confirmModalSchedule()">Add to Calendar</button>
-            <button class="btn-soft" style="width:100%; margin-top:6px;" onclick="closeModal()">Cancel</button>
+            <button type="button" class="btn-primary" onclick="confirmModalSchedule()">Add to Calendar</button>
+            <button type="button" class="btn-soft" style="width:100%; margin-top:6px;" onclick="closeModal()">Cancel</button>
         </div>
     </div>
 
@@ -537,6 +534,7 @@
         browserLocalPersistence,
         signInWithPopup,
         signInWithRedirect,
+        getRedirectResult,
         onAuthStateChanged,
         signOut
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
@@ -560,8 +558,6 @@
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
 
-    setPersistence(auth, browserLocalPersistence).catch(() => {});
-
     let meals = [];
     let schedule = {};
     let listenersReady = false;
@@ -580,6 +576,13 @@
     let modalYear = nowDate.getFullYear();
     let modalMonth = nowDate.getMonth();
     let modalDate = null;
+
+    function showAuthError(msg) {
+        const err = document.getElementById('auth-error');
+        if (!err) return;
+        err.textContent = msg;
+        err.style.display = 'block';
+    }
 
     function readLocalCache() {
         try {
@@ -607,26 +610,36 @@
         if (el) el.textContent = text;
     }
 
-    window.loginWithGoogle = async function() {
+    async function handleGoogleSignIn() {
         const err = document.getElementById('auth-error');
-        err.style.display = 'none';
+        if (err) err.style.display = 'none';
+        const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
         try {
             await setPersistence(auth, browserLocalPersistence);
-            await signInWithPopup(auth, provider);
-        } catch (e) {
-            if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
+            if (isTouch) {
                 await signInWithRedirect(auth, provider);
             } else {
-                err.textContent = e.message;
-                err.style.display = 'block';
+                await signInWithPopup(auth, provider);
+            }
+        } catch (e) {
+            if (!isTouch && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) {
+                await signInWithRedirect(auth, provider);
+            } else {
+                showAuthError(e.message || String(e));
             }
         }
-    };
+    }
+
+    document.getElementById('google-signin-btn').addEventListener('click', handleGoogleSignIn);
 
     window.logoutUser = async function() {
         clearLocalCache();
         await signOut(auth);
     };
+
+    getRedirectResult(auth).catch((e) => {
+        if (e && e.message) showAuthError(e.message);
+    });
 
     onAuthStateChanged(auth, (user) => {
         const overlay = document.getElementById('auth-overlay');
@@ -656,7 +669,7 @@
         const err = document.getElementById('auth-error');
 
         onValue(ref(db, 'household/meals'), (snap) => {
-            err.style.display = 'none';
+            if (err) err.style.display = 'none';
             overlay.style.display = 'none';
             setSyncLabel('Live sync');
             const raw = snap.val();
@@ -670,8 +683,7 @@
             clearLocalCache();
             signOut(auth);
             overlay.style.display = 'flex';
-            err.textContent = "This Google account does not have access to this household planner.";
-            err.style.display = 'block';
+            showAuthError("This Google account does not have access to this household planner.");
         });
 
         onValue(ref(db, 'household/schedule'), (snap) => {
@@ -911,7 +923,7 @@
             return `<div class="slot-row">
                 <div class="slot-head">
                     <span class="badge ${s.cls}">${s.label}</span>
-                    <button class="btn-soft" style="padding:5px 10px;" onclick="editSlot('${s.key}')">${hasContent ? 'Change' : '+ Add'}</button>
+                    <button type="button" class="btn-soft" style="padding:5px 10px;" onclick="editSlot('${s.key}')">${hasContent ? 'Change' : '+ Add'}</button>
                 </div>
                 ${content}
             </div>`;
@@ -1065,9 +1077,9 @@
                 <p><strong>Ingredients:</strong>\n${item.ingredients.join('\n')}</p>
                 ${stepsHtml ? `<p style="margin-bottom:4px;"><strong>Steps:</strong></p>${stepsHtml}` : ''}
                 <div style="display:flex; gap:6px; margin-top:10px;">
-                    <button class="btn-primary" style="flex:1; padding:9px; font-size:0.86rem;" onclick="openModal(${item.id})">Schedule</button>
-                    <button class="btn-soft" onclick="editRecipe(${item.id})">Edit</button>
-                    <button class="btn-danger" onclick="removeRecipe(${item.id})">Delete</button>
+                    <button type="button" class="btn-primary" style="flex:1; padding:9px; font-size:0.86rem;" onclick="openModal(${item.id})">Schedule</button>
+                    <button type="button" class="btn-soft" onclick="editRecipe(${item.id})">Edit</button>
+                    <button type="button" class="btn-danger" onclick="removeRecipe(${item.id})">Delete</button>
                 </div>
             </div>`;
         }).join('');
@@ -1274,11 +1286,6 @@
     };
 
     /* Add / Edit Recipe + Smart Paste */
-    window.togglePasteBox = function() {
-        const box = document.getElementById('paste-box');
-        box.style.display = box.style.display === 'none' ? 'block' : 'none';
-    };
-
     window.parsePastedRecipe = function() {
         const raw = document.getElementById('raw-recipe-text').value || '';
         const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -1315,14 +1322,12 @@
         if (title) document.getElementById('r-name').value = title;
         if (ingLines.length) document.getElementById('r-ingredients').value = ingLines.join('\n');
         if (stepLines.length) document.getElementById('r-steps').value = stepLines.join('\n');
-        document.getElementById('paste-box').style.display = 'none';
     };
 
     window.openNewRecipe = function(btn) {
         editingId = null;
         document.getElementById('recipe-title').textContent = 'New Recipe';
         document.getElementById('r-cancel').style.display = 'none';
-        document.getElementById('paste-box').style.display = 'none';
         document.getElementById('raw-recipe-text').value = '';
         document.getElementById('r-type').value = 'meal';
         document.getElementById('r-name').value = '';
@@ -1353,7 +1358,6 @@
         editingId = id;
         document.getElementById('recipe-title').textContent = `Edit: ${item.name}`;
         document.getElementById('r-cancel').style.display = 'block';
-        document.getElementById('paste-box').style.display = 'none';
         document.getElementById('r-type').value = item.type || 'meal';
         document.getElementById('r-name').value = item.name;
         document.getElementById('r-ingredients').value = item.ingredients.join('\n');
@@ -1493,3 +1497,15 @@
             day[slot] = cur;
         } else {
             day[slot] = { mealId: meal.id, sides: selectedSides };
+        }
+
+        schedule[modalDate] = day;
+        persistSchedule();
+        closeModal();
+        renderCalendar();
+        renderDaySlots();
+    };
+</script>
+
+</body>
+</html>
