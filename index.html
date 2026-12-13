@@ -229,6 +229,11 @@
             border-radius: 5px;
             margin-bottom: 6px;
         }
+        .sync-pill {
+            font-size: 0.72rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
 
         /* Chips & Checklists */
         .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
@@ -279,6 +284,14 @@
         .range-grid > div { flex: 1; }
         .preset-wrap { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 
+        .paste-drawer {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 14px;
+        }
+
         /* Modal */
         .modal-backdrop {
             display: none;
@@ -320,7 +333,7 @@
     <div id="auth-overlay">
         <div class="auth-card">
             <h2>Meal & Grocery Planner</h2>
-            <p>Sign in once on this device with an approved Google account.</p>
+            <p>Sign in once on this device with an approved Google account. Your session stays active across visits.</p>
             <button class="btn-primary" onclick="loginWithGoogle()">Continue with Google</button>
             <p id="auth-error" style="color:#dc2626; font-size:0.84rem; margin:10px 0 0 0; display:none;"></p>
         </div>
@@ -349,10 +362,13 @@
             </div>
             <div id="week-view" class="week-strip"></div>
             <div id="month-view" class="month-grid" style="display:none;"></div>
-            <div style="display:flex; justify-content:center; gap:14px; margin-top:10px; font-size:0.74rem; color:var(--muted);">
-                <span><span class="dot-b" style="display:inline-block;"></span> Breakfast</span>
-                <span><span class="dot-l" style="display:inline-block;"></span> Lunch</span>
-                <span><span class="dot-d" style="display:inline-block;"></span> Dinner</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:0.74rem; color:var(--muted);">
+                <div style="display:flex; gap:12px;">
+                    <span><span class="dot-b" style="display:inline-block;"></span> Breakfast</span>
+                    <span><span class="dot-l" style="display:inline-block;"></span> Lunch</span>
+                    <span><span class="dot-d" style="display:inline-block;"></span> Dinner</span>
+                </div>
+                <span id="sync-status" class="sync-pill">Live sync</span>
             </div>
         </div>
 
@@ -394,8 +410,7 @@
             <button class="chip" onclick="setFilter('side', this)">Sides</button>
         </div>
         <div id="menu-list"></div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding:0 4px;">
-            <button class="btn-soft" onclick="addStarterMeals()">+ Add Starter Breakfast & Lunch</button>
+        <div style="display:flex; justify-content:flex-end; margin-top:16px; padding:0 4px;">
             <button class="btn-soft" onclick="logoutUser()">Sign Out</button>
         </div>
     </div>
@@ -444,7 +459,17 @@
     <!-- 5. ADD / EDIT RECIPE -->
     <div id="add" class="view">
         <div class="card">
-            <h3 id="recipe-title">New Recipe</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 id="recipe-title" style="margin:0;">New Recipe</h3>
+                <button class="btn-soft" id="toggle-paste-btn" onclick="togglePasteBox()">Paste Text</button>
+            </div>
+
+            <div id="paste-box" class="paste-drawer" style="display:none;">
+                <label for="raw-recipe-text">Paste recipe text (title, ingredients, steps)</label>
+                <textarea id="raw-recipe-text" rows="5" placeholder="Lemon Herb Chicken&#10;Ingredients:&#10;4 chicken breasts&#10;2 tbsp olive oil&#10;Steps:&#10;Sear chicken 6 mins per side."></textarea>
+                <button class="btn-soft" style="background:var(--primary); color:#fff;" onclick="parsePastedRecipe()">Fill Form Below</button>
+            </div>
+
             <label for="r-type">Category</label>
             <select id="r-type" onchange="toggleRecipeSides()">
                 <option value="meal">Dinner</option>
@@ -508,6 +533,8 @@
     import {
         getAuth,
         GoogleAuthProvider,
+        setPersistence,
+        browserLocalPersistence,
         signInWithPopup,
         signInWithRedirect,
         onAuthStateChanged,
@@ -525,20 +552,15 @@
         appId: "1:774581635735:web:6c319f9101d48a927837d2"
     };
 
+    const CACHE_KEY = "meal_planner_cache_v1";
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
 
-    const starterItems = [
-        { id: 201, type: 'breakfast', name: "Greek Yogurt & Berry Bowl", ingredients: ["1 tub Greek yogurt", "1 cup mixed berries", "1/2 cup granola"], instructions: ["Spoon yogurt into bowls.", "Top with berries and granola."], compatibleSides: [] },
-        { id: 202, type: 'breakfast', name: "Scrambled Eggs & Toast", ingredients: ["4 eggs", "2 slices bread", "1 tbsp butter"], instructions: ["Toast bread.", "Scramble eggs softly in butter."], compatibleSides: [] },
-        { id: 203, type: 'breakfast', name: "Overnight Oats", ingredients: ["1 cup rolled oats", "1 cup milk", "1 tbsp maple syrup", "1 banana"], instructions: ["Stir oats, milk, and syrup; chill overnight.", "Top with sliced banana."], compatibleSides: [] },
-        { id: 301, type: 'lunch', name: "Turkey & Cheddar Wraps", ingredients: ["2 tortillas", "6 oz sliced turkey", "2 slices cheddar", "1/2 apple"], instructions: ["Layer turkey, cheddar, and thin apple slices on tortillas.", "Roll up and slice."], compatibleSides: [] },
-        { id: 302, type: 'lunch', name: "Chickpea & Cucumber Salad", ingredients: ["1 can chickpeas", "1 cucumber", "1/3 cup feta", "3 tbsp Greek dressing"], instructions: ["Rinse chickpeas and dice cucumber.", "Toss with feta and dressing."], compatibleSides: [] },
-        { id: 303, type: 'lunch', name: "Grilled Cheese & Soup", ingredients: ["4 slices bread", "4 slices cheddar", "2 tbsp butter", "1 carton tomato soup"], instructions: ["Warm soup.", "Toast buttered bread with cheese until melted."], compatibleSides: [] }
-    ];
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
 
     let meals = [];
     let schedule = {};
@@ -559,10 +581,37 @@
     let modalMonth = nowDate.getMonth();
     let modalDate = null;
 
+    function readLocalCache() {
+        try {
+            const raw = localStorage.getItem(CACHE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function writeLocalCache() {
+        try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify({ meals, schedule }));
+        } catch {}
+    }
+
+    function clearLocalCache() {
+        try {
+            localStorage.removeItem(CACHE_KEY);
+        } catch {}
+    }
+
+    function setSyncLabel(text) {
+        const el = document.getElementById('sync-status');
+        if (el) el.textContent = text;
+    }
+
     window.loginWithGoogle = async function() {
         const err = document.getElementById('auth-error');
         err.style.display = 'none';
         try {
+            await setPersistence(auth, browserLocalPersistence);
             await signInWithPopup(auth, provider);
         } catch (e) {
             if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
@@ -574,7 +623,10 @@
         }
     };
 
-    window.logoutUser = () => signOut(auth);
+    window.logoutUser = async function() {
+        clearLocalCache();
+        await signOut(auth);
+    };
 
     onAuthStateChanged(auth, (user) => {
         const overlay = document.getElementById('auth-overlay');
@@ -582,6 +634,16 @@
             listenersReady = false;
             overlay.style.display = 'flex';
             return;
+        }
+        const cached = readLocalCache();
+        if (cached) {
+            meals = Array.isArray(cached.meals) ? cached.meals : [];
+            schedule = cached.schedule && typeof cached.schedule === 'object' ? cached.schedule : {};
+            overlay.style.display = 'none';
+            setSyncLabel('Syncing...');
+            renderMenu();
+            renderCalendar();
+            renderDaySlots();
         }
         startSync();
     });
@@ -596,24 +658,31 @@
         onValue(ref(db, 'household/meals'), (snap) => {
             err.style.display = 'none';
             overlay.style.display = 'none';
+            setSyncLabel('Live sync');
             const raw = snap.val();
             meals = raw ? (Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw)) : [];
+            writeLocalCache();
             renderMenu();
             renderCalendar();
             renderDaySlots();
         }, () => {
             listenersReady = false;
+            clearLocalCache();
             signOut(auth);
             overlay.style.display = 'flex';
-            err.textContent = "This account does not have access to this household planner.";
+            err.textContent = "This Google account does not have access to this household planner.";
             err.style.display = 'block';
         });
 
         onValue(ref(db, 'household/schedule'), (snap) => {
             schedule = snap.val() || {};
+            setSyncLabel('Live sync');
+            writeLocalCache();
             renderCalendar();
             renderDaySlots();
-        }, () => {});
+        }, () => {
+            setSyncLabel('Sync paused');
+        });
     }
 
     function toISO(d) {
@@ -628,6 +697,15 @@
     function fmtDate(iso) {
         if (!iso) return 'Never';
         return fromISO(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    function fmtLastPlanned(iso) {
+        if (!iso) return 'Never';
+        const days = Math.round((fromISO(toISO(nowDate)) - fromISO(iso)) / 86400000);
+        if (days === 0) return 'Today';
+        if (days === 1) return 'Yesterday';
+        if (days > 1 && days <= 60) return `${fmtDate(iso)} (${days}d ago)`;
+        return fmtDate(iso);
     }
 
     function normalizeSlotEntry(entry) {
@@ -668,30 +746,16 @@
     }
 
     function persistMeals() {
-        set(ref(db, 'household/meals'), meals);
+        writeLocalCache();
+        setSyncLabel('Saving...');
+        set(ref(db, 'household/meals'), meals).then(() => setSyncLabel('Live sync')).catch(() => setSyncLabel('Saved locally'));
     }
 
     function persistSchedule() {
-        set(ref(db, 'household/schedule'), schedule);
+        writeLocalCache();
+        setSyncLabel('Saving...');
+        set(ref(db, 'household/schedule'), schedule).then(() => setSyncLabel('Live sync')).catch(() => setSyncLabel('Saved locally'));
     }
-
-    window.addStarterMeals = function() {
-        const names = new Set(meals.map(m => m.name.toLowerCase()));
-        let count = 0;
-        starterItems.forEach((item, i) => {
-            if (!names.has(item.name.toLowerCase())) {
-                meals.push({ ...item, id: Date.now() + i });
-                count++;
-            }
-        });
-        if (count) {
-            persistMeals();
-            renderMenu();
-            alert(`Added ${count} starter items.`);
-        } else {
-            alert('Starter items are already in your menu.');
-        }
-    };
 
     window.openView = function(viewId, btn) {
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -875,7 +939,7 @@
 
         sel.innerHTML = ordered.map(m => {
             const last = lastPlannedISO(m.id);
-            return `<option value="${m.id}">${m.name}${last ? ` (${fmtDate(last)})` : ''}</option>`;
+            return `<option value="${m.id}">${m.name}${last ? ` (${fmtLastPlanned(last)})` : ''}</option>`;
         }).join('');
 
         const cur = normalizeDay(selectedDate)[slotKey];
@@ -886,7 +950,7 @@
     window.refreshSlotSides = function() {
         const mealId = Number(document.getElementById('slot-meal-select').value);
         const last = lastPlannedISO(mealId);
-        document.getElementById('slot-last-planned').innerHTML = `<span class="last-tag">Last planned: ${last ? fmtDate(last) : 'Never'}</span>`;
+        document.getElementById('slot-last-planned').innerHTML = `<span class="last-tag">Last planned: ${fmtLastPlanned(last)}</span>`;
 
         const recipe = meals.find(m => m.id === mealId);
         const box = document.getElementById('slot-sides-box');
@@ -997,7 +1061,7 @@
             return `<div class="card">
                 <div style="margin-bottom:6px;">${badgeMap[item.type || 'meal'] || badgeMap.meal}</div>
                 <h3>${item.name}</h3>
-                <span class="last-tag">Last planned: ${last ? fmtDate(last) : 'Never'}</span>
+                <span class="last-tag">Last planned: ${fmtLastPlanned(last)}</span>
                 <p><strong>Ingredients:</strong>\n${item.ingredients.join('\n')}</p>
                 ${stepsHtml ? `<p style="margin-bottom:4px;"><strong>Steps:</strong></p>${stepsHtml}` : ''}
                 <div style="display:flex; gap:6px; margin-top:10px;">
@@ -1209,11 +1273,57 @@
         navigator.clipboard.writeText(left.map(x => `• ${x}`).join('\n')).then(() => alert('Copied remaining list.'));
     };
 
-    /* Add / Edit Recipe */
+    /* Add / Edit Recipe + Smart Paste */
+    window.togglePasteBox = function() {
+        const box = document.getElementById('paste-box');
+        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    };
+
+    window.parsePastedRecipe = function() {
+        const raw = document.getElementById('raw-recipe-text').value || '';
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return alert('Paste some recipe text first.');
+
+        let mode = 'auto';
+        let title = '';
+        const ingLines = [];
+        const stepLines = [];
+
+        const isIngHeader = (s) => /^(ingredients?|what you need)\s*:?$/i.test(s);
+        const isStepHeader = (s) => /^(instructions?|steps?|directions?|method|preparation)\s*:?$/i.test(s);
+
+        lines.forEach((line, idx) => {
+            if (isIngHeader(line)) { mode = 'ing'; return; }
+            if (isStepHeader(line)) { mode = 'step'; return; }
+
+            if (idx === 0 && !/^(\d+[\.)]|[-*•])\s+/.test(line) && !/^(cup|cups|tbsp|tsp|oz|lb|lbs|clove|cloves|can|cans|slice|slices)\b/i.test(line)) {
+                if (!title) { title = line; return; }
+            }
+
+            const cleaned = line.replace(/^(\d+[\.)]|[-*•])\s+/, '').trim();
+            if (mode === 'ing') {
+                ingLines.push(cleaned);
+            } else if (mode === 'step') {
+                stepLines.push(cleaned);
+            } else {
+                const looksLikeStep = /^(preheat|heat|bake|roast|boil|simmer|stir|whisk|chop|dice|slice|cook|serve|combine|mix|add)\b/i.test(cleaned) || cleaned.length > 75;
+                if (looksLikeStep) stepLines.push(cleaned);
+                else ingLines.push(cleaned);
+            }
+        });
+
+        if (title) document.getElementById('r-name').value = title;
+        if (ingLines.length) document.getElementById('r-ingredients').value = ingLines.join('\n');
+        if (stepLines.length) document.getElementById('r-steps').value = stepLines.join('\n');
+        document.getElementById('paste-box').style.display = 'none';
+    };
+
     window.openNewRecipe = function(btn) {
         editingId = null;
         document.getElementById('recipe-title').textContent = 'New Recipe';
         document.getElementById('r-cancel').style.display = 'none';
+        document.getElementById('paste-box').style.display = 'none';
+        document.getElementById('raw-recipe-text').value = '';
         document.getElementById('r-type').value = 'meal';
         document.getElementById('r-name').value = '';
         document.getElementById('r-ingredients').value = '';
@@ -1243,6 +1353,7 @@
         editingId = id;
         document.getElementById('recipe-title').textContent = `Edit: ${item.name}`;
         document.getElementById('r-cancel').style.display = 'block';
+        document.getElementById('paste-box').style.display = 'none';
         document.getElementById('r-type').value = item.type || 'meal';
         document.getElementById('r-name').value = item.name;
         document.getElementById('r-ingredients').value = item.ingredients.join('\n');
@@ -1382,15 +1493,3 @@
             day[slot] = cur;
         } else {
             day[slot] = { mealId: meal.id, sides: selectedSides };
-        }
-
-        schedule[modalDate] = day;
-        persistSchedule();
-        closeModal();
-        renderCalendar();
-        renderDaySlots();
-    };
-</script>
-
-</body>
-</html>
