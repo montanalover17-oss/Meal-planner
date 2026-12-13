@@ -5,28 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Family Meal & Grocery Planner</title>
+    <title>Meal & Grocery Planner</title>
     <style>
         :root {
-            --primary: #1e293b;
-            --accent: #16a34a;
+            --primary: #0f172a;
+            --accent: #15803d;
             --breakfast: #d97706;
             --lunch: #0284c7;
-            --dinner: #16a34a;
-            --side-accent: #4f46e5;
+            --dinner: #15803d;
+            --side: #4f46e5;
             --bg: #f1f5f9;
-            --card-bg: #ffffff;
-            --text: #1e293b;
-            --border: #e2e8f0;
+            --card: #ffffff;
+            --text: #0f172a;
             --muted: #64748b;
+            --border: #e2e8f0;
         }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg);
+            background: var(--bg);
             color: var(--text);
             margin: 0 auto;
-            padding: 12px 12px 36px 12px;
+            padding: 10px 12px 40px 12px;
             max-width: 600px;
         }
 
@@ -41,116 +41,115 @@
             justify-content: center;
             padding: 20px;
         }
-        .auth-box {
-            background: white;
+        .auth-card {
+            background: var(--card);
             width: 100%;
             max-width: 360px;
             padding: 24px;
             border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.25);
         }
-        .auth-box h2 { margin: 0 0 6px 0; color: var(--primary); font-size: 1.3rem; }
-        .auth-box p { margin: 0 0 16px 0; color: var(--muted); font-size: 0.88rem; }
+        .auth-card h2 { margin: 0 0 6px 0; font-size: 1.25rem; }
+        .auth-card p { margin: 0 0 16px 0; color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
 
-        /* Top Navigation Tabs */
-        .tabs {
+        /* Navigation Bar */
+        .nav {
             display: flex;
-            gap: 5px;
-            margin-bottom: 14px;
+            gap: 4px;
             position: sticky;
             top: 0;
             background: var(--bg);
-            padding: 6px 0;
+            padding: 6px 0 10px 0;
             z-index: 100;
         }
-        .tab-btn {
+        .nav-btn {
             flex: 1;
             padding: 10px 4px;
             border: none;
+            border-radius: 10px;
             background: #e2e8f0;
             color: var(--text);
             font-weight: 600;
-            font-size: 0.78rem;
-            border-radius: 10px;
+            font-size: 0.76rem;
             cursor: pointer;
             white-space: nowrap;
         }
-        .tab-btn.active { background: var(--primary); color: white; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
+        .nav-btn.active { background: var(--primary); color: #fff; }
+
+        .view { display: none; }
+        .view.active { display: block; }
 
         .card {
-            background: var(--card-bg);
+            background: var(--card);
             border: 1px solid var(--border);
             border-radius: 14px;
-            padding: 15px;
+            padding: 14px;
             margin-bottom: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            box-shadow: 0 1px 2px rgba(15,23,42,0.04);
         }
-        .card h3 { margin: 0 0 6px 0; font-size: 1.05rem; color: var(--primary); }
-        .card p { margin: 0 0 8px 0; font-size: 0.9rem; color: #475569; white-space: pre-line; }
+        .card h3 { margin: 0 0 6px 0; font-size: 1.02rem; }
+        .card p { margin: 0 0 8px 0; font-size: 0.9rem; color: #334155; white-space: pre-line; }
 
-        button.action-btn {
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 12px 14px;
-            border-radius: 10px;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 0.95rem;
+        .btn-primary {
             width: 100%;
-            margin-bottom: 6px;
-        }
-        button.secondary-btn {
-            background: #e2e8f0;
-            color: var(--primary);
+            padding: 12px 14px;
             border: none;
-            padding: 8px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.84rem;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #fff;
             font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
         }
-        button.danger-btn {
+        .btn-soft {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            background: #e2e8f0;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+        .btn-danger {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
             background: #fee2e2;
             color: #b91c1c;
-            border: none;
-            padding: 6px 10px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.8rem;
             font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
         }
 
-        input[type="text"], input[type="date"], select, textarea {
+        label { display: block; font-size: 0.84rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
+        input[type="text"], input[type="search"], input[type="date"], select, textarea {
             width: 100%;
             padding: 11px;
-            margin-top: 4px;
             margin-bottom: 12px;
             border: 1px solid #cbd5e1;
             border-radius: 10px;
             font-family: inherit;
             font-size: 16px;
-            background: white;
+            background: #fff;
+            color: var(--text);
         }
-        label { font-size: 0.85rem; font-weight: 600; color: #475569; display: block; }
 
-        /* Mobile-First Week Strip */
-        .cal-header {
+        /* Calendar Strip & Grid */
+        .cal-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 6px;
             margin-bottom: 10px;
         }
-        .cal-header h2 { margin: 0; font-size: 1.05rem; color: var(--primary); text-align: center; }
+        .cal-top h2 { margin: 0; font-size: 1rem; text-align: center; }
         .week-strip {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
             gap: 5px;
         }
-        .week-day-pill {
+        .day-pill {
             background: #f8fafc;
             border: 1px solid var(--border);
             border-radius: 12px;
@@ -162,357 +161,345 @@
             align-items: center;
             gap: 4px;
         }
-        .week-day-pill.today { border-color: var(--primary); background: #f1f5f9; }
-        .week-day-pill.selected {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
-        .week-day-name { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; opacity: 0.75; }
-        .week-day-num { font-size: 1rem; font-weight: 700; }
-        .meal-dots { display: flex; gap: 3px; height: 6px; align-items: center; }
-        .dot-b { width: 6px; height: 6px; border-radius: 50%; background: var(--breakfast); }
-        .dot-l { width: 6px; height: 6px; border-radius: 50%; background: var(--lunch); }
-        .dot-d { width: 6px; height: 6px; border-radius: 50%; background: var(--dinner); }
+        .day-pill.today { border-color: var(--primary); }
+        .day-pill.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .day-name { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; opacity: 0.75; }
+        .day-num { font-size: 1rem; font-weight: 700; }
 
-        /* Compact Month Grid (Toggleable) */
-        .cal-grid {
+        .month-grid {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
             gap: 4px;
-            width: 100%;
         }
-        .cal-day-label {
-            text-align: center;
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: var(--muted);
-            padding-bottom: 4px;
-        }
-        .cal-cell {
+        .month-dow { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+        .month-cell {
             background: #f8fafc;
             border: 1px solid var(--border);
             border-radius: 8px;
-            min-height: 52px;
+            min-height: 48px;
             padding: 4px;
             cursor: pointer;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
         }
-        .cal-cell.empty { background: transparent; border: none; cursor: default; }
-        .cal-cell.today { border: 2px solid var(--primary); }
-        .cal-cell.selected { background: #eff6ff; border: 2px solid #2563eb; }
-        .cal-date-num { font-size: 0.8rem; font-weight: 700; color: var(--primary); }
+        .month-cell.empty { background: transparent; border: none; cursor: default; }
+        .month-cell.today { border: 2px solid var(--primary); }
+        .month-cell.selected { background: #eff6ff; border: 2px solid #2563eb; }
+        .month-num { font-size: 0.8rem; font-weight: 700; }
 
-        /* Daily Meal Slot Cards */
-        .slot-card {
+        .dots { display: flex; gap: 3px; height: 6px; align-items: center; }
+        .dot-b { width: 6px; height: 6px; border-radius: 50%; background: var(--breakfast); }
+        .dot-l { width: 6px; height: 6px; border-radius: 50%; background: var(--lunch); }
+        .dot-d { width: 6px; height: 6px; border-radius: 50%; background: var(--dinner); }
+
+        /* Meal Slots */
+        .slot-row {
+            background: #f8fafc;
             border: 1px solid var(--border);
             border-radius: 12px;
             padding: 12px;
             margin-bottom: 10px;
-            background: #f8fafc;
         }
-        .slot-header {
+        .slot-head {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 6px;
         }
-        .slot-tag {
+        .badge {
+            display: inline-block;
             font-size: 0.72rem;
             font-weight: 700;
             text-transform: uppercase;
             padding: 3px 8px;
             border-radius: 6px;
-            letter-spacing: 0.03em;
         }
-        .tag-breakfast { background: #fef3c7; color: #b45309; }
-        .tag-lunch { background: #e0f2fe; color: #0369a1; }
-        .tag-dinner { background: #dcfce7; color: #15803d; }
-        .badge-side {
-            background: #e0e7ff;
-            color: #3730a3;
-            font-size: 0.72rem;
-            padding: 2px 7px;
-            border-radius: 5px;
-            font-weight: 600;
+        .b-breakfast { background: #fef3c7; color: #b45309; }
+        .b-lunch { background: #e0f2fe; color: #0369a1; }
+        .b-dinner { background: #dcfce7; color: #15803d; }
+        .b-side { background: #e0e7ff; color: #3730a3; }
+        .last-tag {
             display: inline-block;
-        }
-        .last-planned-tag {
-            font-size: 0.75rem;
-            color: #b45309;
+            font-size: 0.74rem;
+            color: #92400e;
             background: #fef3c7;
             padding: 2px 7px;
             border-radius: 5px;
-            font-weight: 500;
-            display: inline-block;
             margin-bottom: 6px;
         }
 
-        /* Filter Pills in Menu */
-        .filter-row { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
-        .filter-pill {
+        /* Chips & Checklists */
+        .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+        .chip {
             padding: 7px 12px;
-            border-radius: 20px;
+            border-radius: 999px;
             border: 1px solid var(--border);
-            background: white;
+            background: var(--card);
             font-size: 0.82rem;
             font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
         }
-        .filter-pill.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-        .checkbox-group {
+        .check-list {
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #fff;
+            padding: 10px;
+            max-height: 130px;
+            overflow-y: auto;
+            margin-bottom: 12px;
             display: flex;
             flex-direction: column;
             gap: 8px;
-            max-height: 140px;
-            overflow-y: auto;
-            border: 1px solid #cbd5e1;
-            padding: 10px;
-            border-radius: 10px;
-            background: white;
-            margin-bottom: 12px;
         }
-        .checkbox-row { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; }
-        .checkbox-row input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+        .check-opt { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; }
+        .check-opt input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 
-        .date-range-row { display: flex; gap: 10px; align-items: flex-end; }
-        .date-range-row > div { flex: 1; }
-        .preset-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-
-        .grocery-item { display: flex; align-items: center; padding: 9px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.95rem; cursor: pointer; }
-        .grocery-item input { width: 20px; height: 20px; margin-right: 12px; margin-bottom: 0; accent-color: var(--accent); }
-        .grocery-item.checked span { text-decoration: line-through; color: #94a3b8; }
-
-        .cook-step-item {
+        .tap-item {
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             gap: 10px;
             padding: 9px 0;
             border-bottom: 1px solid #f1f5f9;
             font-size: 0.95rem;
             cursor: pointer;
         }
-        .cook-step-item input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); }
-        .cook-step-item.completed span { text-decoration: line-through; color: #94a3b8; }
+        .tap-item:last-child { border-bottom: none; }
+        .tap-item input { width: 20px; height: 20px; flex-shrink: 0; margin: 0; accent-color: var(--accent); }
+        .tap-item.done span { text-decoration: line-through; color: #94a3b8; }
 
-        ol.instruction-list { margin: 0 0 10px 0; padding-left: 20px; font-size: 0.9rem; color: #475569; }
-        ol.instruction-list li { margin-bottom: 5px; }
+        ol.steps { margin: 0 0 8px 0; padding-left: 20px; color: #334155; font-size: 0.9rem; }
+        ol.steps li { margin-bottom: 5px; }
 
-        .mini-cal-cell {
-            background: white;
+        .range-grid { display: flex; gap: 10px; }
+        .range-grid > div { flex: 1; }
+        .preset-wrap { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+
+        /* Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,0.55);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+        .modal-sheet {
+            width: 100%;
+            max-width: 440px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--card);
+            border-radius: 14px;
+            padding: 16px;
+        }
+        .mini-cell {
+            background: #f8fafc;
             border: 1px solid var(--border);
             border-radius: 6px;
-            min-height: 44px;
-            padding: 4px 2px;
+            min-height: 42px;
+            padding: 3px 2px;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
         }
-        .mini-cal-cell.selected-date { background: #eff6ff; border: 2px solid #2563eb; }
+        .mini-cell.picked { background: #eff6ff; border: 2px solid #2563eb; }
     </style>
 </head>
 <body>
 
-    <!-- FIREBASE GOOGLE LOGIN GATE -->
+    <!-- GOOGLE SIGN-IN GATE -->
     <div id="auth-overlay">
-        <div class="auth-box">
-            <h2>Family Meal Planner</h2>
-            <p>Sign in once on this device with an approved Google account to unlock your meal plan.</p>
-            <button class="action-btn" onclick="loginWithGoogle()">Continue with Google</button>
-            <p id="login-error" style="color:#dc2626; font-size:0.84rem; margin:10px 0 0 0; display:none;"></p>
+        <div class="auth-card">
+            <h2>Meal & Grocery Planner</h2>
+            <p>Sign in once on this device with an approved Google account.</p>
+            <button class="btn-primary" onclick="loginWithGoogle()">Continue with Google</button>
+            <p id="auth-error" style="color:#dc2626; font-size:0.84rem; margin:10px 0 0 0; display:none;"></p>
         </div>
     </div>
 
-    <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('schedule', this)">Calendar</button>
-        <button class="tab-btn" id="meals-tab-btn" onclick="switchTab('meals', this)">Menu</button>
-        <button class="tab-btn" id="cook-tab-btn" onclick="switchTab('cook', this)">Cook Mode</button>
-        <button class="tab-btn" onclick="switchTab('groceries', this)">Groceries</button>
-        <button class="tab-btn" id="add-tab-btn" onclick="openAddMealTab(this)">+ Add</button>
+    <!-- TOP NAV -->
+    <div class="nav">
+        <button class="nav-btn active" onclick="openView('calendar', this)">Calendar</button>
+        <button class="nav-btn" id="nav-menu" onclick="openView('menu', this)">Menu</button>
+        <button class="nav-btn" id="nav-cook" onclick="openView('cook', this)">Cook</button>
+        <button class="nav-btn" onclick="openView('groceries', this)">Groceries</button>
+        <button class="nav-btn" id="nav-add" onclick="openNewRecipe(this)">+ Recipe</button>
     </div>
 
-    <!-- TAB 1: CALENDAR -->
-    <div id="schedule" class="tab-content active">
+    <!-- 1. CALENDAR -->
+    <div id="calendar" class="view active">
         <div class="card">
-            <div class="cal-header">
-                <button class="secondary-btn" onclick="shiftCalendar(-1)">&larr;</button>
-                <h2 id="cal-period-title">Week View</h2>
+            <div class="cal-top">
+                <button class="btn-soft" onclick="shiftCalendar(-1)">&larr;</button>
+                <h2 id="cal-title">This Week</h2>
                 <div style="display:flex; gap:4px;">
-                    <button class="secondary-btn" onclick="jumpToToday()">Today</button>
-                    <button class="secondary-btn" id="toggle-cal-mode-btn" onclick="toggleCalendarMode()">Month</button>
-                    <button class="secondary-btn" onclick="shiftCalendar(1)">&rarr;</button>
+                    <button class="btn-soft" onclick="goToday()">Today</button>
+                    <button class="btn-soft" id="cal-mode-btn" onclick="toggleCalMode()">Month</button>
+                    <button class="btn-soft" onclick="shiftCalendar(1)">&rarr;</button>
                 </div>
             </div>
-            <div id="week-strip-container" class="week-strip"></div>
-            <div id="month-grid-container" class="cal-grid" style="display:none;"></div>
-            <div style="display:flex; justify-content:center; gap:14px; margin-top:10px; font-size:0.75rem; color:var(--muted);">
+            <div id="week-view" class="week-strip"></div>
+            <div id="month-view" class="month-grid" style="display:none;"></div>
+            <div style="display:flex; justify-content:center; gap:14px; margin-top:10px; font-size:0.74rem; color:var(--muted);">
                 <span><span class="dot-b" style="display:inline-block;"></span> Breakfast</span>
                 <span><span class="dot-l" style="display:inline-block;"></span> Lunch</span>
                 <span><span class="dot-d" style="display:inline-block;"></span> Dinner</span>
             </div>
         </div>
 
-        <div class="card" id="cal-view-panel">
+        <div class="card" id="day-view-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h3 id="view-date-heading" style="margin:0;">Selected Date</h3>
-                <button class="secondary-btn" style="background:var(--primary); color:white;" onclick="jumpToCookModeForSelectedDate()">Cook Day</button>
+                <h3 id="day-heading" style="margin:0;">Today</h3>
+                <button class="btn-soft" style="background:var(--primary); color:#fff;" onclick="cookSelectedDay()">Cook Day</button>
             </div>
-            <div id="view-day-meals"></div>
+            <div id="day-slots"></div>
         </div>
 
-        <div class="card" id="cal-edit-panel" style="display:none; border: 2px solid #2563eb;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
-                <h3 id="edit-date-heading" style="margin:0; color:#2563eb;">Edit Meal</h3>
-                <button class="secondary-btn" onclick="closeCalendarEditMode()">Cancel</button>
+        <div class="card" id="slot-editor-card" style="display:none; border:2px solid #2563eb;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 id="editor-heading" style="margin:0; color:#2563eb;">Edit Meal</h3>
+                <button class="btn-soft" onclick="closeSlotEditor()">Cancel</button>
+            </div>
+            <label for="slot-meal-select">Choose Recipe</label>
+            <select id="slot-meal-select" onchange="refreshSlotSides()"></select>
+            <div id="slot-last-planned"></div>
+
+            <div id="slot-sides-box" style="display:none;">
+                <label id="slot-sides-label">Sides (up to 2)</label>
+                <div id="slot-sides-list" class="check-list"></div>
             </div>
 
-            <label id="assign-meal-label" for="assign-meal-select">Choose Meal:</label>
-            <select id="assign-meal-select" onchange="updateCompatibleSidesDropdown()" style="margin-bottom: 8px;"></select>
-            <div id="assign-meal-last-planned" style="margin-bottom: 10px;"></div>
-
-            <div id="compatible-sides-container" style="display:none; margin-bottom: 10px;">
-                <label>Select Suggested Side(s) (Max 2):</label>
-                <div id="compatible-sides-checkboxes" class="checkbox-group" style="max-height: 120px;"></div>
-            </div>
-
-            <button class="action-btn" onclick="assignMealToSelectedDate()">Save Meal</button>
-            <button class="danger-btn" style="width:100%; padding:10px;" onclick="clearSlotFromSelectedDate()">Clear This Meal Slot</button>
+            <button class="btn-primary" onclick="saveSlotMeal()">Save</button>
+            <button class="btn-danger" style="width:100%; margin-top:6px; padding:10px;" onclick="clearSlotMeal()">Clear Slot</button>
         </div>
     </div>
 
-    <!-- TAB 2: MENU -->
-    <div id="meals" class="tab-content">
-        <div class="filter-row">
-            <button class="filter-pill active" onclick="setMenuFilter('all', this)">All</button>
-            <button class="filter-pill" onclick="setMenuFilter('breakfast', this)">Breakfast</button>
-            <button class="filter-pill" onclick="setMenuFilter('lunch', this)">Lunch</button>
-            <button class="filter-pill" onclick="setMenuFilter('meal', this)">Dinner</button>
-            <button class="filter-pill" onclick="setMenuFilter('side', this)">Sides</button>
+    <!-- 2. MENU -->
+    <div id="menu" class="view">
+        <input type="search" id="menu-search" placeholder="Search recipes..." oninput="renderMenu()">
+        <div class="chips">
+            <button class="chip active" onclick="setFilter('all', this)">All</button>
+            <button class="chip" onclick="setFilter('breakfast', this)">Breakfast</button>
+            <button class="chip" onclick="setFilter('lunch', this)">Lunch</button>
+            <button class="chip" onclick="setFilter('meal', this)">Dinner</button>
+            <button class="chip" onclick="setFilter('side', this)">Sides</button>
         </div>
+        <div id="menu-list"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding:0 4px;">
+            <button class="btn-soft" onclick="addStarterMeals()">+ Add Starter Breakfast & Lunch</button>
+            <button class="btn-soft" onclick="logoutUser()">Sign Out</button>
+        </div>
+    </div>
 
-        <div id="meal-menu-list"></div>
-
-        <div class="card" style="background: #eef2f7; margin-top: 18px;">
-            <p style="margin-bottom: 6px; font-weight: 600; color: var(--primary);">Menu Tools & Backups</p>
-            <p style="font-size: 0.8rem; margin-bottom: 10px;">Add starter breakfast/lunch ideas without deleting existing recipes, or download a JSON backup.</p>
-            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                <button class="secondary-btn" onclick="appendStarterBreakfastLunch()" style="background:var(--breakfast); color:white;">+ Load Starter Breakfasts & Lunches</button>
-                <button class="secondary-btn" onclick="exportData()" style="background: var(--primary); color: white;">Export Backup</button>
-                <button class="secondary-btn" onclick="document.getElementById('import-file').click()">Import Backup</button>
-                <button class="secondary-btn" onclick="logoutUser()">Sign Out</button>
+    <!-- 3. COOK MODE -->
+    <div id="cook" class="view">
+        <div class="card" style="border:2px solid var(--accent); background:#f0fdf4;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <label for="cook-date" style="margin:0; color:#166534;">Date to Cook</label>
+                <button class="btn-soft" style="padding:5px 9px; font-size:0.76rem;" onclick="resetCookChecks()">Reset Checks</button>
             </div>
-            <input type="file" id="import-file" style="display: none;" accept=".json" onchange="importData(event)">
+            <select id="cook-date" style="margin-bottom:0; font-weight:600;" onchange="renderCookMode()"></select>
         </div>
+        <div id="cook-list"></div>
     </div>
 
-    <!-- TAB 3: COOK MODE -->
-    <div id="cook" class="tab-content">
-        <div class="card" style="border: 2px solid var(--accent); background: #f0fdf4;">
-            <label for="cook-date-select" style="color: #166534; font-size: 0.95rem; margin-bottom: 6px;">Select Date to Cook:</label>
-            <select id="cook-date-select" onchange="renderCookBook()" style="margin-bottom: 0; font-weight: 600; border-color: var(--accent);"></select>
-        </div>
-        <div id="cookbook-output"></div>
-    </div>
-
-    <!-- TAB 4: GROCERIES -->
-    <div id="groceries" class="tab-content">
+    <!-- 4. GROCERIES -->
+    <div id="groceries" class="view">
         <div class="card">
-            <h3 style="margin-bottom: 10px;">Select Shopping Window</h3>
-            <div class="preset-row">
-                <button class="secondary-btn" onclick="setDatePreset('thisWeek')">Next 7 Days</button>
-                <button class="secondary-btn" onclick="setDatePreset('nextWeek')">Next Week</button>
-                <button class="secondary-btn" onclick="setDatePreset('twoWeeks')">Next 14 Days</button>
-                <button class="secondary-btn" onclick="setDatePreset('thisMonth')">Full Month</button>
+            <h3>Shopping Dates</h3>
+            <div class="preset-wrap">
+                <button class="btn-soft" onclick="applyPreset('week')">Next 7 Days</button>
+                <button class="btn-soft" onclick="applyPreset('nextWeek')">Next Week</button>
+                <button class="btn-soft" onclick="applyPreset('twoWeeks')">14 Days</button>
+                <button class="btn-soft" onclick="applyPreset('month')">This Month</button>
             </div>
-            <div class="date-range-row">
+            <div class="range-grid">
                 <div>
-                    <label>Start Date</label>
-                    <input type="date" id="grocery-start-date" onchange="generateRangeGroceryList()">
+                    <label for="g-start">Start</label>
+                    <input type="date" id="g-start" onchange="buildGroceryList()">
                 </div>
                 <div>
-                    <label>End Date</label>
-                    <input type="date" id="grocery-end-date" onchange="generateRangeGroceryList()">
+                    <label for="g-end">End</label>
+                    <input type="date" id="g-end" onchange="buildGroceryList()">
                 </div>
             </div>
-            <div id="range-meals-summary" style="font-size: 0.85rem; color: var(--muted); margin-top: 6px;"></div>
+            <div id="g-summary" style="font-size:0.84rem; color:var(--muted);"></div>
         </div>
 
-        <h3 style="margin: 16px 0 8px 0; color: var(--primary);">Compiled Grocery List (Tap items you already have)</h3>
-        <div class="card" id="grocery-output">
-            <p style="color: #888; margin: 0;">No meals scheduled in this date range.</p>
+        <div class="card" id="g-list">
+            <p style="color:var(--muted); margin:0;">No meals scheduled in this date range.</p>
         </div>
-        <button class="action-btn" onclick="copyGroceryList()">Copy Remaining List to Messages</button>
+        <button class="btn-primary" onclick="copyShoppingList()">Copy Remaining List</button>
     </div>
 
-    <!-- TAB 5: ADD / EDIT ITEM -->
-    <div id="add" class="tab-content">
+    <!-- 5. ADD / EDIT RECIPE -->
+    <div id="add" class="view">
         <div class="card">
-            <h3 id="form-heading" style="margin-bottom: 12px;">Add New Item to Menu</h3>
-
-            <label>Meal Category</label>
-            <select id="new-type" onchange="toggleSideFields()">
-                <option value="meal">Dinner (Main Meal)</option>
+            <h3 id="recipe-title">New Recipe</h3>
+            <label for="r-type">Category</label>
+            <select id="r-type" onchange="toggleRecipeSides()">
+                <option value="meal">Dinner</option>
                 <option value="breakfast">Breakfast</option>
                 <option value="lunch">Lunch</option>
                 <option value="side">Side Dish</option>
             </select>
 
-            <label>Name</label>
-            <input type="text" id="new-name" placeholder="e.g., Overnight Oats or Sheet Pan Gnocchi">
+            <label for="r-name">Name</label>
+            <input type="text" id="r-name" placeholder="e.g., Sheet Pan Gnocchi">
 
-            <div id="pairing-section">
-                <label>Link Suggested Sides (Optional)</label>
-                <div id="pairing-checkboxes" class="checkbox-group"></div>
+            <div id="r-sides-wrap">
+                <label>Suggested Sides (Optional)</label>
+                <div id="r-sides-list" class="check-list"></div>
             </div>
 
-            <label>Ingredients (one per line, with amounts)</label>
-            <textarea id="new-ingredients" rows="4" placeholder="1 pack gnocchi&#10;1 pint tomatoes"></textarea>
+            <label for="r-ingredients">Ingredients (one per line)</label>
+            <textarea id="r-ingredients" rows="4" placeholder="1 pack gnocchi&#10;1 pint cherry tomatoes"></textarea>
 
-            <label>Quick Instructions (one step per line)</label>
-            <textarea id="new-instructions" rows="3" placeholder="Roast at 400°F for 20 mins."></textarea>
+            <label for="r-steps">Steps (one per line)</label>
+            <textarea id="r-steps" rows="3" placeholder="Heat oven to 425°F.&#10;Roast 15 minutes."></textarea>
 
-            <button class="action-btn" id="form-submit-btn" onclick="saveMeal()">Save to Menu</button>
-            <button class="secondary-btn" id="form-cancel-btn" onclick="resetMealForm(); switchTab('meals', document.getElementById('meals-tab-btn'));" style="width: 100%; margin-top: 6px; display: none;">Cancel Edit</button>
+            <button class="btn-primary" onclick="saveRecipe()">Save Recipe</button>
+            <button class="btn-soft" id="r-cancel" style="width:100%; margin-top:6px; display:none;" onclick="cancelRecipeEdit()">Cancel</button>
         </div>
     </div>
 
-    <!-- QUICK SCHEDULER MODAL -->
-    <div id="menu-sched-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:1000; justify-content:center; align-items:center; padding: 12px;">
-        <div class="card" style="width:100%; max-width:440px; background:white; margin:auto; max-height: 90vh; overflow-y: auto;">
-            <h3 id="modal-meal-title" style="color:var(--primary); margin-bottom:6px;">Add to Calendar</h3>
-
-            <label>Meal Slot:</label>
-            <select id="modal-slot-select" style="margin-bottom:10px;">
+    <!-- QUICK SCHEDULE MODAL -->
+    <div id="sched-modal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <h3 id="modal-title" style="margin-bottom:8px;">Schedule Recipe</h3>
+            <label for="modal-slot">Meal Slot</label>
+            <select id="modal-slot" onchange="refreshModalSides()">
                 <option value="breakfast">Breakfast</option>
                 <option value="lunch">Lunch</option>
                 <option value="dinner">Dinner</option>
             </select>
 
-            <div class="cal-header" style="margin-bottom: 8px;">
-                <button class="secondary-btn" onclick="changeModalMonth(-1)">&larr;</button>
-                <h4 id="modal-cal-month-title" style="margin:0; font-size:0.98rem; color:var(--primary);">Month Year</h4>
-                <button class="secondary-btn" onclick="changeModalMonth(1)">&rarr;</button>
+            <div class="cal-top" style="margin-bottom:6px;">
+                <button class="btn-soft" onclick="shiftModalMonth(-1)">&larr;</button>
+                <strong id="modal-month-label">Month</strong>
+                <button class="btn-soft" onclick="shiftModalMonth(1)">&rarr;</button>
             </div>
-            <div class="cal-grid" id="modal-cal-grid" style="margin-bottom: 10px;"></div>
-
-            <div style="background:#f1f5f9; padding:8px; border-radius:8px; margin-bottom:10px; font-size:0.85rem; text-align:center;">
-                Selected Date: <strong id="modal-selected-date-label" style="color:#2563eb;">None</strong>
-            </div>
-
-            <div id="modal-sides-section" style="margin-bottom:10px; display:none;">
-                <label>Select Suggested Side(s) (Max 2):</label>
-                <div id="modal-sides-checkboxes" class="checkbox-group" style="max-height:90px;"></div>
+            <div id="modal-grid" class="month-grid" style="margin-bottom:8px;"></div>
+            <div style="text-align:center; font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
+                Date: <strong id="modal-date-text" style="color:#2563eb;">—</strong>
             </div>
 
-            <button class="action-btn" onclick="saveMenuModalSchedule()" style="margin-top:4px;">Confirm & Add to Calendar</button>
-            <button class="secondary-btn" onclick="closeMenuSchedModal()" style="width:100%;">Cancel</button>
+            <div id="modal-sides-wrap" style="display:none;">
+                <label>Sides (up to 2)</label>
+                <div id="modal-sides-list" class="check-list"></div>
+            </div>
+
+            <button class="btn-primary" onclick="confirmModalSchedule()">Add to Calendar</button>
+            <button class="btn-soft" style="width:100%; margin-top:6px;" onclick="closeModal()">Cancel</button>
         </div>
     </div>
 
@@ -541,1057 +528,867 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
-    const googleProvider = new GoogleAuthProvider();
-    googleProvider.setCustomParameters({ prompt: "select_account" });
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
 
-    const starterBreakfastLunch = [
-        { id: 201, type: 'breakfast', name: "Greek Yogurt & Berry Parfait", ingredients: ["1 tub Greek yogurt", "1 cup mixed berries", "1/2 cup granola", "1 tbsp honey"], instructions: ["Spoon Greek yogurt into bowls.", "Top with berries, granola, and a drizzle of honey."], compatibleSides: [] },
-        { id: 202, type: 'breakfast', name: "Scrambled Eggs & Avocado Toast", ingredients: ["4 eggs", "2 slices sourdough bread", "1 ripe avocado", "1 tbsp butter", "everything bagel seasoning"], instructions: ["Toast bread and mash avocado on top with seasoning.", "Scramble eggs softly in butter and serve alongside."], compatibleSides: [] },
-        { id: 203, type: 'breakfast', name: "Overnight Peanut Butter Oats", ingredients: ["1 cup rolled oats", "1 cup milk", "2 tbsp peanut butter", "1 tbsp maple syrup", "1 banana (sliced)"], instructions: ["Stir oats, milk, peanut butter, and syrup in jars.", "Refrigerate overnight and top with sliced banana in the morning."], compatibleSides: [] },
-        { id: 204, type: 'breakfast', name: "Breakfast Burritos", ingredients: ["4 eggs", "4 flour tortillas", "1/2 cup shredded cheddar", "1/2 cup black beans", "salsa"], instructions: ["Scramble eggs with black beans and melt cheese on top.", "Wrap in warm tortillas and serve with salsa."], compatibleSides: [] },
-        { id: 301, type: 'lunch', name: "Turkey, Cheddar & Apple Wraps", ingredients: ["2 large tortillas", "6 oz sliced deli turkey", "2 slices sharp cheddar", "1/2 crisp apple (thinly sliced)", "honey mustard"], instructions: ["Spread honey mustard on tortillas.", "Layer turkey, cheddar, and apple slices, then roll tightly."], compatibleSides: [107, 109] },
-        { id: 302, type: 'lunch', name: "Mediterranean Chickpea Salad Bowl", ingredients: ["1 can chickpeas (rinsed)", "1 cucumber (diced)", "1 pint cherry tomatoes", "1/3 cup feta cheese", "3 tbsp Greek vinaigrette"], instructions: ["Toss chickpeas, cucumber, tomatoes, and feta with Greek vinaigrette."], compatibleSides: [] },
-        { id: 303, type: 'lunch', name: "Grilled Cheese & Tomato Soup", ingredients: ["4 slices sandwich bread", "4 slices cheddar cheese", "2 tbsp butter", "1 carton creamy tomato soup"], instructions: ["Warm tomato soup in a saucepan.", "Butter outer bread slices and toast cheese sandwiches in a skillet until golden."], compatibleSides: [107, 108] },
-        { id: 304, type: 'lunch', name: "Chicken Caesar Salad Wraps", ingredients: ["1 rotisserie chicken (shredded)", "1 bagged Caesar salad kit", "2 large flour tortillas"], instructions: ["Toss shredded chicken with the dressed Caesar salad kit.", "Spoon into tortillas and roll up."], compatibleSides: [108] }
+    const starterItems = [
+        { id: 201, type: 'breakfast', name: "Greek Yogurt & Berry Bowl", ingredients: ["1 tub Greek yogurt", "1 cup mixed berries", "1/2 cup granola"], instructions: ["Spoon yogurt into bowls.", "Top with berries and granola."], compatibleSides: [] },
+        { id: 202, type: 'breakfast', name: "Scrambled Eggs & Toast", ingredients: ["4 eggs", "2 slices bread", "1 tbsp butter"], instructions: ["Toast bread.", "Scramble eggs softly in butter."], compatibleSides: [] },
+        { id: 203, type: 'breakfast', name: "Overnight Oats", ingredients: ["1 cup rolled oats", "1 cup milk", "1 tbsp maple syrup", "1 banana"], instructions: ["Stir oats, milk, and syrup; chill overnight.", "Top with sliced banana."], compatibleSides: [] },
+        { id: 301, type: 'lunch', name: "Turkey & Cheddar Wraps", ingredients: ["2 tortillas", "6 oz sliced turkey", "2 slices cheddar", "1/2 apple"], instructions: ["Layer turkey, cheddar, and thin apple slices on tortillas.", "Roll up and slice."], compatibleSides: [] },
+        { id: 302, type: 'lunch', name: "Chickpea & Cucumber Salad", ingredients: ["1 can chickpeas", "1 cucumber", "1/3 cup feta", "3 tbsp Greek dressing"], instructions: ["Rinse chickpeas and dice cucumber.", "Toss with feta and dressing."], compatibleSides: [] },
+        { id: 303, type: 'lunch', name: "Grilled Cheese & Soup", ingredients: ["4 slices bread", "4 slices cheddar", "2 tbsp butter", "1 carton tomato soup"], instructions: ["Warm soup.", "Toast buttered bread with cheese until melted."], compatibleSides: [] }
     ];
 
     let meals = [];
     let schedule = {};
-    let dbListenersAttached = false;
+    let listenersReady = false;
 
-    let editingMealId = null;
-    let menuModalMealId = null;
-    let activeEditSlot = 'dinner';
-    let menuFilter = 'all';
-    let calendarMode = 'week';
+    let editingId = null;
+    let modalMealId = null;
+    let currentSlot = 'dinner';
+    let activeFilter = 'all';
+    let calMode = 'week';
 
-    let today = new Date();
-    let currentViewYear = today.getFullYear();
-    let currentViewMonth = today.getMonth();
-    let selectedDateStr = formatDateISO(today);
+    let nowDate = new Date();
+    let viewYear = nowDate.getFullYear();
+    let viewMonth = nowDate.getMonth();
+    let selectedDate = toISO(nowDate);
 
-    let modalViewYear = today.getFullYear();
-    let modalViewMonth = today.getMonth();
-    let modalSelectedDateStr = null;
+    let modalYear = nowDate.getFullYear();
+    let modalMonth = nowDate.getMonth();
+    let modalDate = null;
 
     window.loginWithGoogle = async function() {
-        const errEl = document.getElementById('login-error');
-        errEl.style.display = 'none';
+        const err = document.getElementById('auth-error');
+        err.style.display = 'none';
         try {
-            await signInWithPopup(auth, googleProvider);
-        } catch (error) {
-            if (error.code === "auth/popup-blocked" || error.code === "auth/operation-not-supported-in-this-environment") {
-                await signInWithRedirect(auth, googleProvider);
+            await signInWithPopup(auth, provider);
+        } catch (e) {
+            if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
+                await signInWithRedirect(auth, provider);
             } else {
-                errEl.textContent = "Google sign-in failed: " + error.message;
-                errEl.style.display = 'block';
+                err.textContent = e.message;
+                err.style.display = 'block';
             }
         }
     };
 
-    window.logoutUser = function() {
-        signOut(auth);
-    };
+    window.logoutUser = () => signOut(auth);
 
     onAuthStateChanged(auth, (user) => {
         const overlay = document.getElementById('auth-overlay');
         if (!user) {
-            dbListenersAttached = false;
+            listenersReady = false;
             overlay.style.display = 'flex';
             return;
         }
-        attachDatabaseListeners();
+        startSync();
     });
 
-    function attachDatabaseListeners() {
-        if (dbListenersAttached) return;
-        dbListenersAttached = true;
+    function startSync() {
+        if (listenersReady) return;
+        listenersReady = true;
 
         const overlay = document.getElementById('auth-overlay');
-        const errEl = document.getElementById('login-error');
+        const err = document.getElementById('auth-error');
 
-        onValue(ref(db, 'household/meals'), (snapshot) => {
-            errEl.style.display = 'none';
+        onValue(ref(db, 'household/meals'), (snap) => {
+            err.style.display = 'none';
             overlay.style.display = 'none';
-            const val = snapshot.val();
-            meals = val ? (Array.isArray(val) ? val.filter(Boolean) : Object.values(val)) : [];
+            const raw = snap.val();
+            meals = raw ? (Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw)) : [];
             renderMenu();
-            if (document.getElementById('schedule').classList.contains('active')) {
-                renderCalendar();
-                renderDayView();
-            }
+            renderCalendar();
+            renderDaySlots();
         }, () => {
-            dbListenersAttached = false;
+            listenersReady = false;
             signOut(auth);
             overlay.style.display = 'flex';
-            errEl.textContent = "This Google account is not authorized for this household planner.";
-            errEl.style.display = 'block';
+            err.textContent = "This account does not have access to this household planner.";
+            err.style.display = 'block';
         });
 
-        onValue(ref(db, 'household/schedule'), (snapshot) => {
-            schedule = snapshot.val() || {};
+        onValue(ref(db, 'household/schedule'), (snap) => {
+            schedule = snap.val() || {};
             renderCalendar();
-            renderDayView();
+            renderDaySlots();
         }, () => {});
     }
 
-    function getNormalizedDay(dateISO) {
-        const raw = schedule[dateISO];
-        if (!raw) return { breakfast: null, lunch: null, dinner: null };
-
-        const dinner = raw.dinner
-            ? raw.dinner
-            : (raw.mainMealId || (raw.sides && raw.sides.length > 0))
-                ? { mealId: raw.mainMealId || null, sides: raw.sides || [] }
-                : null;
-
-        return {
-            breakfast: raw.breakfast || null,
-            lunch: raw.lunch || null,
-            dinner: dinner
-        };
+    function toISO(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function formatDateISO(dateObj) {
-        const y = dateObj.getFullYear();
-        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-        const d = String(dateObj.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
-    }
-
-    function parseISO(isoStr) {
-        const [y, m, d] = isoStr.split('-').map(Number);
+    function fromISO(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
         return new Date(y, m - 1, d);
     }
 
-    function formatReadableDate(isoStr) {
-        if (!isoStr) return 'Never';
-        return parseISO(isoStr).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    function fmtDate(iso) {
+        if (!iso) return 'Never';
+        return fromISO(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
     }
 
-    function getLastPlannedDateStr(itemId) {
-        let latestDate = null;
-        Object.keys(schedule).forEach(dateStr => {
-            const day = getNormalizedDay(dateStr);
-            const matchesB = day.breakfast && day.breakfast.mealId === itemId;
-            const matchesL = day.lunch && day.lunch.mealId === itemId;
-            const matchesD = day.dinner && (day.dinner.mealId === itemId || (day.dinner.sides && day.dinner.sides.includes(itemId)));
-            if ((matchesB || matchesL || matchesD) && (!latestDate || dateStr > latestDate)) {
-                latestDate = dateStr;
-            }
-        });
-        return latestDate;
+    function normalizeSlotEntry(entry) {
+        if (!entry) return null;
+        if (typeof entry === 'number') return { mealId: entry, sides: [] };
+        return { mealId: entry.mealId || null, sides: Array.isArray(entry.sides) ? entry.sides : [] };
     }
 
-    function saveData() {
+    function normalizeDay(iso) {
+        const raw = schedule[iso];
+        if (!raw) return { breakfast: null, lunch: null, dinner: null };
+
+        const legacyDinner = (!raw.dinner && (raw.mainMealId || raw.sides?.length))
+            ? { mealId: raw.mainMealId || null, sides: raw.sides || [] }
+            : null;
+
+        return {
+            breakfast: normalizeSlotEntry(raw.breakfast),
+            lunch: normalizeSlotEntry(raw.lunch),
+            dinner: normalizeSlotEntry(raw.dinner || legacyDinner)
+        };
+    }
+
+    function slotHasContent(entry) {
+        return Boolean(entry && (entry.mealId || (entry.sides && entry.sides.length)));
+    }
+
+    function lastPlannedISO(id) {
+        let latest = null;
+        for (const iso of Object.keys(schedule)) {
+            const d = normalizeDay(iso);
+            const hit = ['breakfast', 'lunch', 'dinner'].some(k =>
+                d[k]?.mealId === id || d[k]?.sides?.includes(id)
+            );
+            if (hit && (!latest || iso > latest)) latest = iso;
+        }
+        return latest;
+    }
+
+    function persistMeals() {
         set(ref(db, 'household/meals'), meals);
+    }
+
+    function persistSchedule() {
         set(ref(db, 'household/schedule'), schedule);
     }
 
-    window.appendStarterBreakfastLunch = function() {
-        const existingNames = new Set(meals.map(m => m.name.toLowerCase()));
-        let added = 0;
-        starterBreakfastLunch.forEach(item => {
-            if (!existingNames.has(item.name.toLowerCase())) {
-                meals.push({ ...item, id: Date.now() + added });
-                added++;
+    window.addStarterMeals = function() {
+        const names = new Set(meals.map(m => m.name.toLowerCase()));
+        let count = 0;
+        starterItems.forEach((item, i) => {
+            if (!names.has(item.name.toLowerCase())) {
+                meals.push({ ...item, id: Date.now() + i });
+                count++;
             }
         });
-        if (added > 0) {
-            saveData();
+        if (count) {
+            persistMeals();
             renderMenu();
-            alert(`Added ${added} breakfast and lunch ideas to your Menu!`);
+            alert(`Added ${count} starter items.`);
         } else {
-            alert('Starter breakfast and lunch ideas are already in your Menu.');
+            alert('Starter items are already in your menu.');
         }
     };
 
-    window.switchTab = function(tabId, btnElement) {
-        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-        document.getElementById(tabId).classList.add('active');
+    window.openView = function(viewId, btn) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+        if (btn) btn.classList.add('active');
 
-        if (btnElement) {
-            btnElement.classList.add('active');
-        } else {
-            const tabOrder = ['schedule', 'meals', 'cook', 'groceries', 'add'];
-            document.querySelectorAll('.tab-btn')[tabOrder.indexOf(tabId)].classList.add('active');
-        }
-
-        if (tabId === 'schedule') {
+        if (viewId === 'calendar') {
             renderCalendar();
-            renderDayView();
-            closeCalendarEditMode();
+            renderDaySlots();
+            closeSlotEditor();
+        } else if (viewId === 'menu') {
+            renderMenu();
+        } else if (viewId === 'cook') {
+            loadCookDates();
+        } else if (viewId === 'groceries') {
+            if (!document.getElementById('g-start').value) applyPreset('week');
+            else buildGroceryList();
         }
-        if (tabId === 'cook') populateCookDateDropdown();
-        if (tabId === 'groceries') {
-            if (!document.getElementById('grocery-start-date').value) setDatePreset('thisWeek');
-            else generateRangeGroceryList();
-        }
-        if (tabId === 'meals') renderMenu();
     };
 
-    window.openAddMealTab = function(btnElement) {
-        resetMealForm();
-        switchTab('add', btnElement);
-    };
-
-    function resetMealForm() {
-        editingMealId = null;
-        document.getElementById('form-heading').textContent = "Add New Item to Menu";
-        document.getElementById('form-submit-btn').textContent = "Save to Menu";
-        document.getElementById('form-cancel-btn').style.display = 'none';
-        document.getElementById('new-type').value = 'meal';
-        document.getElementById('new-name').value = '';
-        document.getElementById('new-ingredients').value = '';
-        document.getElementById('new-instructions').value = '';
-        toggleSideFields();
-        renderPairingCheckboxes([]);
-    }
-
-    window.toggleSideFields = function() {
-        const type = document.getElementById('new-type').value;
-        document.getElementById('pairing-section').style.display = (type === 'side') ? 'none' : 'block';
-    };
-
-    function renderPairingCheckboxes(selectedSideIds = []) {
-        const container = document.getElementById('pairing-checkboxes');
-        const sides = meals.filter(m => m.type === 'side');
-        if (sides.length === 0) {
-            container.innerHTML = '<span style="font-size:0.85rem; color:#888;">No side dishes created yet.</span>';
-            return;
-        }
-        container.innerHTML = sides.map(s => `
-            <div class="checkbox-row">
-                <input type="checkbox" value="${s.id}" ${selectedSideIds.includes(s.id) ? 'checked' : ''} class="pairing-chk">
-                <span>${s.name}</span>
-            </div>
-        `).join('');
-    }
-
-    window.startEditMeal = function(id) {
-        const item = meals.find(m => m.id === id);
-        if (!item) return;
-
-        editingMealId = id;
-        document.getElementById('form-heading').textContent = `Edit: ${item.name}`;
-        document.getElementById('form-submit-btn').textContent = "Update Item";
-        document.getElementById('form-cancel-btn').style.display = 'block';
-
-        document.getElementById('new-type').value = item.type || 'meal';
-        toggleSideFields();
-        document.getElementById('new-name').value = item.name;
-        document.getElementById('new-ingredients').value = item.ingredients.join('\n');
-        document.getElementById('new-instructions').value = Array.isArray(item.instructions) ? item.instructions.join('\n') : item.instructions;
-
-        renderPairingCheckboxes(item.compatibleSides || []);
-        switchTab('add', document.getElementById('add-tab-btn'));
-    };
-
-    window.toggleCalendarMode = function() {
-        calendarMode = (calendarMode === 'week') ? 'month' : 'week';
-        document.getElementById('toggle-cal-mode-btn').textContent = (calendarMode === 'week') ? 'Month' : 'Week';
+    window.toggleCalMode = function() {
+        calMode = calMode === 'week' ? 'month' : 'week';
+        document.getElementById('cal-mode-btn').textContent = calMode === 'week' ? 'Month' : 'Week';
         renderCalendar();
     };
 
-    window.jumpToToday = function() {
-        today = new Date();
-        selectedDateStr = formatDateISO(today);
-        currentViewYear = today.getFullYear();
-        currentViewMonth = today.getMonth();
+    window.goToday = function() {
+        nowDate = new Date();
+        selectedDate = toISO(nowDate);
+        viewYear = nowDate.getFullYear();
+        viewMonth = nowDate.getMonth();
         renderCalendar();
-        renderDayView();
-        closeCalendarEditMode();
+        renderDaySlots();
+        closeSlotEditor();
     };
 
-    window.shiftCalendar = function(delta) {
-        if (calendarMode === 'week') {
-            const d = parseISO(selectedDateStr);
-            d.setDate(d.getDate() + (delta * 7));
-            selectedDateStr = formatDateISO(d);
-            currentViewYear = d.getFullYear();
-            currentViewMonth = d.getMonth();
+    window.shiftCalendar = function(step) {
+        if (calMode === 'week') {
+            const d = fromISO(selectedDate);
+            d.setDate(d.getDate() + step * 7);
+            selectedDate = toISO(d);
+            viewYear = d.getFullYear();
+            viewMonth = d.getMonth();
             renderCalendar();
-            renderDayView();
+            renderDaySlots();
         } else {
-            currentViewMonth += delta;
-            if (currentViewMonth > 11) { currentViewMonth = 0; currentViewYear++; }
-            else if (currentViewMonth < 0) { currentViewMonth = 11; currentViewYear--; }
+            viewMonth += step;
+            if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+            else if (viewMonth < 0) { viewMonth = 11; viewYear--; }
             renderCalendar();
         }
     };
+
+    function dayDots(iso) {
+        const d = normalizeDay(iso);
+        let out = '';
+        if (slotHasContent(d.breakfast)) out += `<span class="dot-b"></span>`;
+        if (slotHasContent(d.lunch)) out += `<span class="dot-l"></span>`;
+        if (slotHasContent(d.dinner)) out += `<span class="dot-d"></span>`;
+        return out;
+    }
 
     function renderCalendar() {
-        const weekDiv = document.getElementById('week-strip-container');
-        const monthDiv = document.getElementById('month-grid-container');
-        const title = document.getElementById('cal-period-title');
-        const todayISO = formatDateISO(today);
+        const weekEl = document.getElementById('week-view');
+        const monthEl = document.getElementById('month-view');
+        const titleEl = document.getElementById('cal-title');
+        const todayISO = toISO(nowDate);
 
-        if (calendarMode === 'week') {
-            weekDiv.style.display = 'grid';
-            monthDiv.style.display = 'none';
+        if (calMode === 'week') {
+            weekEl.style.display = 'grid';
+            monthEl.style.display = 'none';
+            const anchor = fromISO(selectedDate);
+            const start = new Date(anchor);
+            start.setDate(anchor.getDate() - anchor.getDay());
+            const end = new Date(start);
+            end.setDate(start.getDate() + 6);
+            titleEl.textContent = `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
 
-            const selDate = parseISO(selectedDateStr);
-            const startOfWeek = new Date(selDate);
-            startOfWeek.setDate(selDate.getDate() - selDate.getDay());
-            const endOfWeek = new Date(startOfWeek);
-            endOfWeek.setDate(startOfWeek.getDate() + 6);
-
-            title.textContent = `${startOfWeek.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${endOfWeek.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
-
-            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
             let html = '';
             for (let i = 0; i < 7; i++) {
-                const d = new Date(startOfWeek);
-                d.setDate(startOfWeek.getDate() + i);
-                const iso = formatDateISO(d);
-                const dayData = getNormalizedDay(iso);
-
-                let classes = ['week-day-pill'];
-                if (iso === todayISO) classes.push('today');
-                if (iso === selectedDateStr) classes.push('selected');
-
-                let dots = '';
-                if (dayData.breakfast?.mealId) dots += `<span class="dot-b"></span>`;
-                if (dayData.lunch?.mealId) dots += `<span class="dot-l"></span>`;
-                if (dayData.dinner && (dayData.dinner.mealId || (dayData.dinner.sides && dayData.dinner.sides.length))) dots += `<span class="dot-d"></span>`;
-
-                html += `
-                    <div class="${classes.join(' ')}" onclick="selectDate('${iso}')">
-                        <span class="week-day-name">${dayNames[i]}</span>
-                        <span class="week-day-num">${d.getDate()}</span>
-                        <div class="meal-dots">${dots}</div>
-                    </div>
-                `;
+                const d = new Date(start);
+                d.setDate(start.getDate() + i);
+                const iso = toISO(d);
+                const cls = ['day-pill'];
+                if (iso === todayISO) cls.push('today');
+                if (iso === selectedDate) cls.push('selected');
+                html += `<div class="${cls.join(' ')}" onclick="pickDate('${iso}')">
+                    <span class="day-name">${names[i]}</span>
+                    <span class="day-num">${d.getDate()}</span>
+                    <div class="dots">${dayDots(iso)}</div>
+                </div>`;
             }
-            weekDiv.innerHTML = html;
+            weekEl.innerHTML = html;
         } else {
-            weekDiv.style.display = 'none';
-            monthDiv.style.display = 'grid';
+            weekEl.style.display = 'none';
+            monthEl.style.display = 'grid';
+            const first = new Date(viewYear, viewMonth, 1);
+            const last = new Date(viewYear, viewMonth + 1, 0);
+            titleEl.textContent = first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
-            const firstDay = new Date(currentViewYear, currentViewMonth, 1);
-            const lastDay = new Date(currentViewYear, currentViewMonth + 1, 0);
-            title.textContent = firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            const dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            let html = dows.map(x => `<div class="month-dow">${x}</div>`).join('');
+            for (let i = 0; i < first.getDay(); i++) html += `<div class="month-cell empty"></div>`;
 
-            const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-            let html = dayLabels.map(d => `<div class="cal-day-label">${d}</div>`).join('');
-
-            for (let i = 0; i < firstDay.getDay(); i++) {
-                html += `<div class="cal-cell empty"></div>`;
+            for (let day = 1; day <= last.getDate(); day++) {
+                const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const cls = ['month-cell'];
+                if (iso === todayISO) cls.push('today');
+                if (iso === selectedDate) cls.push('selected');
+                html += `<div class="${cls.join(' ')}" onclick="pickDate('${iso}')">
+                    <span class="month-num">${day}</span>
+                    <div class="dots">${dayDots(iso)}</div>
+                </div>`;
             }
-
-            for (let day = 1; day <= lastDay.getDate(); day++) {
-                const iso = `${currentViewYear}-${String(currentViewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const dayData = getNormalizedDay(iso);
-
-                let classes = ['cal-cell'];
-                if (iso === todayISO) classes.push('today');
-                if (iso === selectedDateStr) classes.push('selected');
-
-                let dots = '';
-                if (dayData.breakfast?.mealId) dots += `<span class="dot-b"></span>`;
-                if (dayData.lunch?.mealId) dots += `<span class="dot-l"></span>`;
-                if (dayData.dinner && (dayData.dinner.mealId || (dayData.dinner.sides && dayData.dinner.sides.length))) dots += `<span class="dot-d"></span>`;
-
-                html += `
-                    <div class="${classes.join(' ')}" onclick="selectDate('${iso}')">
-                        <div class="cal-date-num">${day}</div>
-                        <div class="meal-dots">${dots}</div>
-                    </div>
-                `;
-            }
-            monthDiv.innerHTML = html;
+            monthEl.innerHTML = html;
         }
     }
 
-    window.selectDate = function(dateISO) {
-        selectedDateStr = dateISO;
-        const d = parseISO(dateISO);
-        currentViewYear = d.getFullYear();
-        currentViewMonth = d.getMonth();
+    window.pickDate = function(iso) {
+        selectedDate = iso;
+        const d = fromISO(iso);
+        viewYear = d.getFullYear();
+        viewMonth = d.getMonth();
         renderCalendar();
-        renderDayView();
-        closeCalendarEditMode();
+        renderDaySlots();
+        closeSlotEditor();
     };
 
-    function renderDayView() {
-        const heading = document.getElementById('view-date-heading');
-        const container = document.getElementById('view-day-meals');
-        if (!heading || !container) return;
-
-        heading.textContent = formatReadableDate(selectedDateStr);
-        const dayData = getNormalizedDay(selectedDateStr);
-
+    function renderDaySlots() {
+        document.getElementById('day-heading').textContent = fmtDate(selectedDate);
+        const day = normalizeDay(selectedDate);
         const slots = [
-            { key: 'breakfast', label: 'Breakfast', tagClass: 'tag-breakfast' },
-            { key: 'lunch', label: 'Lunch', tagClass: 'tag-lunch' },
-            { key: 'dinner', label: 'Dinner', tagClass: 'tag-dinner' }
+            { key: 'breakfast', label: 'Breakfast', cls: 'b-breakfast' },
+            { key: 'lunch', label: 'Lunch', cls: 'b-lunch' },
+            { key: 'dinner', label: 'Dinner', cls: 'b-dinner' }
         ];
 
-        container.innerHTML = slots.map(slot => {
-            const entry = dayData[slot.key];
-            const mealObj = entry?.mealId ? meals.find(m => m.id === entry.mealId) : null;
-
-            let sidesHTML = '';
-            if (slot.key === 'dinner' && entry?.sides && entry.sides.length > 0) {
-                const sideNames = entry.sides.map(id => meals.find(m => m.id === id)).filter(Boolean).map(s => s.name);
-                if (sideNames.length > 0) {
-                    sidesHTML = `<div style="margin-top:6px;"><span class="badge-side">+ ${sideNames.join(' & ')}</span></div>`;
-                }
+        document.getElementById('day-slots').innerHTML = slots.map(s => {
+            const entry = day[s.key];
+            const recipe = entry?.mealId ? meals.find(m => m.id === entry.mealId) : null;
+            let sidesText = '';
+            if (entry?.sides?.length) {
+                const sNames = entry.sides.map(id => meals.find(m => m.id === id)?.name).filter(Boolean);
+                if (sNames.length) sidesText = `<div style="margin-top:5px;"><span class="badge b-side">+ ${sNames.join(' & ')}</span></div>`;
             }
+            const hasContent = Boolean(recipe || sidesText);
+            const content = hasContent
+                ? `<div style="font-weight:600; font-size:0.96rem;">${recipe ? recipe.name : 'Sides Only'}</div>${sidesText}`
+                : `<div style="font-size:0.86rem; color:var(--muted);">Not planned</div>`;
 
-            const bodyHTML = (mealObj || sidesHTML)
-                ? `<div style="font-weight:600; font-size:0.98rem; color:var(--primary);">${mealObj ? mealObj.name : 'Sides Only'}</div>${sidesHTML}`
-                : `<div style="font-size:0.86rem; color:var(--muted);">Nothing planned yet</div>`;
-
-            return `
-                <div class="slot-card">
-                    <div class="slot-header">
-                        <span class="slot-tag ${slot.tagClass}">${slot.label}</span>
-                        <button class="secondary-btn" style="padding:5px 10px; font-size:0.8rem;" onclick="openSlotEditor('${slot.key}')">${mealObj || sidesHTML ? 'Change' : '+ Add'}</button>
-                    </div>
-                    ${bodyHTML}
+            return `<div class="slot-row">
+                <div class="slot-head">
+                    <span class="badge ${s.cls}">${s.label}</span>
+                    <button class="btn-soft" style="padding:5px 10px;" onclick="editSlot('${s.key}')">${hasContent ? 'Change' : '+ Add'}</button>
                 </div>
-            `;
+                ${content}
+            </div>`;
         }).join('');
     }
 
-    window.openSlotEditor = function(slotKey) {
-        activeEditSlot = slotKey;
-        const slotNames = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' };
+    window.editSlot = function(slotKey) {
+        currentSlot = slotKey;
+        const slotTitle = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' }[slotKey];
+        document.getElementById('day-view-card').style.display = 'none';
+        document.getElementById('slot-editor-card').style.display = 'block';
+        document.getElementById('editor-heading').textContent = `${slotTitle} — ${fmtDate(selectedDate)}`;
+        document.getElementById('slot-sides-label').textContent = `${slotTitle} Sides (up to 2)`;
 
-        document.getElementById('cal-view-panel').style.display = 'none';
-        document.getElementById('cal-edit-panel').style.display = 'block';
-        document.getElementById('edit-date-heading').textContent = `${slotNames[slotKey]} — ${formatReadableDate(selectedDateStr)}`;
-        document.getElementById('assign-meal-label').textContent = `Choose ${slotNames[slotKey]}:`;
+        const primary = meals.filter(m => (slotKey === 'dinner' ? (m.type === 'meal' || !m.type) : m.type === slotKey));
+        const secondary = meals.filter(m => m.type !== 'side' && !primary.includes(m));
+        const ordered = [...primary, ...secondary];
 
-        const select = document.getElementById('assign-meal-select');
-        const matching = meals.filter(m => (slotKey === 'dinner' ? (m.type === 'meal' || !m.type) : m.type === slotKey));
-        const others = meals.filter(m => m.type !== 'side' && !matching.includes(m));
-        const orderedMeals = [...matching, ...others];
-
-        if (orderedMeals.length === 0) {
-            select.innerHTML = `<option value="">Add recipes in the + Add tab first</option>`;
-            document.getElementById('assign-meal-last-planned').innerHTML = '';
-            document.getElementById('compatible-sides-container').style.display = 'none';
+        const sel = document.getElementById('slot-meal-select');
+        if (!ordered.length) {
+            sel.innerHTML = `<option value="">Add a recipe first</option>`;
+            document.getElementById('slot-sides-box').style.display = 'none';
             return;
         }
 
-        select.innerHTML = orderedMeals.map(m => {
-            const lastDate = getLastPlannedDateStr(m.id);
-            const tag = lastDate ? ` (Last: ${formatReadableDate(lastDate)})` : '';
-            return `<option value="${m.id}">${m.name}${tag}</option>`;
+        sel.innerHTML = ordered.map(m => {
+            const last = lastPlannedISO(m.id);
+            return `<option value="${m.id}">${m.name}${last ? ` (${fmtDate(last)})` : ''}</option>`;
         }).join('');
 
-        const dayData = getNormalizedDay(selectedDateStr);
-        const currentEntry = dayData[slotKey];
-        if (currentEntry?.mealId) select.value = currentEntry.mealId;
-
-        updateCompatibleSidesDropdown();
+        const cur = normalizeDay(selectedDate)[slotKey];
+        if (cur?.mealId) sel.value = cur.mealId;
+        refreshSlotSides();
     };
 
-    window.updateCompatibleSidesDropdown = function() {
-        const mealId = Number(document.getElementById('assign-meal-select').value);
-        const badgeDiv = document.getElementById('assign-meal-last-planned');
-        const lastDate = getLastPlannedDateStr(mealId);
-        badgeDiv.innerHTML = `<span class="last-planned-tag">🕒 Last planned: ${lastDate ? formatReadableDate(lastDate) : 'Never before'}</span>`;
+    window.refreshSlotSides = function() {
+        const mealId = Number(document.getElementById('slot-meal-select').value);
+        const last = lastPlannedISO(mealId);
+        document.getElementById('slot-last-planned').innerHTML = `<span class="last-tag">Last planned: ${last ? fmtDate(last) : 'Never'}</span>`;
 
-        const mainMeal = meals.find(m => m.id === mealId);
-        const container = document.getElementById('compatible-sides-container');
-        const checkboxesDiv = document.getElementById('compatible-sides-checkboxes');
+        const recipe = meals.find(m => m.id === mealId);
+        const box = document.getElementById('slot-sides-box');
+        const list = document.getElementById('slot-sides-list');
+        const allSides = meals.filter(m => m.type === 'side');
 
-        if (activeEditSlot !== 'dinner' || !mainMeal?.compatibleSides || mainMeal.compatibleSides.length === 0) {
-            container.style.display = 'none';
-            checkboxesDiv.innerHTML = '';
+        if (!allSides.length) {
+            box.style.display = 'none';
             return;
         }
 
-        const validSides = mainMeal.compatibleSides.map(sId => meals.find(m => m.id === sId)).filter(Boolean);
-        if (validSides.length === 0) {
-            container.style.display = 'none';
-            checkboxesDiv.innerHTML = '';
-            return;
-        }
+        const suggestedIds = recipe?.compatibleSides || [];
+        const suggested = suggestedIds.map(id => allSides.find(s => s.id === id)).filter(Boolean);
+        const otherSides = allSides.filter(s => !suggested.includes(s));
+        const orderedSides = [...suggested, ...otherSides];
 
-        const dayData = getNormalizedDay(selectedDateStr);
-        const activeSides = dayData.dinner?.sides || [];
-
-        container.style.display = 'block';
-        checkboxesDiv.innerHTML = validSides.map(s => `
-            <div class="checkbox-row">
-                <input type="checkbox" value="${s.id}" ${activeSides.includes(s.id) ? 'checked' : ''} class="schedule-side-chk" onchange="enforceMaxSides(this)">
-                <span>${s.name}</span>
-            </div>
-        `).join('');
+        const activeSides = normalizeDay(selectedDate)[currentSlot]?.sides || [];
+        box.style.display = 'block';
+        list.innerHTML = orderedSides.map(s => {
+            const isSuggested = suggested.includes(s);
+            return `<label class="check-opt">
+                <input type="checkbox" class="slot-side-cb" value="${s.id}" ${activeSides.includes(s.id) ? 'checked' : ''} onchange="capSides(this, '.slot-side-cb')">
+                <span>${s.name}${isSuggested ? ' <em style="font-size:0.76rem; color:var(--muted);">(suggested)</em>' : ''}</span>
+            </label>`;
+        }).join('');
     };
 
-    window.enforceMaxSides = function(checkbox) {
-        if (document.querySelectorAll('.schedule-side-chk:checked').length > 2) {
-            alert('Maximum of 2 side dishes per dinner.');
-            checkbox.checked = false;
+    window.capSides = function(cb, selector) {
+        if (document.querySelectorAll(`${selector}:checked`).length > 2) {
+            cb.checked = false;
+            alert('Up to 2 sides per meal.');
         }
     };
 
-    window.assignMealToSelectedDate = function() {
-        const mealId = Number(document.getElementById('assign-meal-select').value);
-        if (!mealId) return;
+    window.saveSlotMeal = function() {
+        const mealId = Number(document.getElementById('slot-meal-select').value);
+        const sides = Array.from(document.querySelectorAll('.slot-side-cb:checked')).map(c => Number(c.value));
+        if (!mealId && !sides.length) return;
 
-        const dayData = getNormalizedDay(selectedDateStr);
-        if (activeEditSlot === 'dinner') {
-            const selectedSides = Array.from(document.querySelectorAll('.schedule-side-chk:checked')).map(cb => Number(cb.value));
-            dayData.dinner = { mealId: mealId, sides: selectedSides };
+        const day = normalizeDay(selectedDate);
+        day[currentSlot] = { mealId: mealId || null, sides };
+        schedule[selectedDate] = day;
+        persistSchedule();
+        renderCalendar();
+        closeSlotEditor();
+    };
+
+    window.clearSlotMeal = function() {
+        const day = normalizeDay(selectedDate);
+        day[currentSlot] = null;
+        if (!slotHasContent(day.breakfast) && !slotHasContent(day.lunch) && !slotHasContent(day.dinner)) {
+            delete schedule[selectedDate];
         } else {
-            dayData[activeEditSlot] = { mealId: mealId };
+            schedule[selectedDate] = day;
         }
-
-        schedule[selectedDateStr] = dayData;
-        saveData();
+        persistSchedule();
         renderCalendar();
-        closeCalendarEditMode();
+        closeSlotEditor();
     };
 
-    window.clearSlotFromSelectedDate = function() {
-        const dayData = getNormalizedDay(selectedDateStr);
-        dayData[activeEditSlot] = null;
-        if (!dayData.breakfast && !dayData.lunch && !dayData.dinner) delete schedule[selectedDateStr];
-        else schedule[selectedDateStr] = dayData;
-        saveData();
-        renderCalendar();
-        closeCalendarEditMode();
+    window.closeSlotEditor = function() {
+        document.getElementById('slot-editor-card').style.display = 'none';
+        document.getElementById('day-view-card').style.display = 'block';
+        renderDaySlots();
     };
 
-    window.closeCalendarEditMode = function() {
-        document.getElementById('cal-edit-panel').style.display = 'none';
-        document.getElementById('cal-view-panel').style.display = 'block';
-        renderDayView();
+    window.cookSelectedDay = function() {
+        openView('cook', document.getElementById('nav-cook'));
+        document.getElementById('cook-date').value = selectedDate;
+        renderCookMode();
     };
 
-    window.jumpToCookModeForSelectedDate = function() {
-        switchTab('cook', document.getElementById('cook-tab-btn'));
-        const select = document.getElementById('cook-date-select');
-        select.value = selectedDateStr;
-        renderCookBook();
-    };
-
-    window.openMenuSchedModal = function(mealId) {
-        const meal = meals.find(m => m.id === mealId);
-        if (!meal) return;
-        menuModalMealId = mealId;
-        document.getElementById('modal-meal-title').textContent = `Schedule: ${meal.name}`;
-
-        const slotSelect = document.getElementById('modal-slot-select');
-        slotSelect.value = (meal.type === 'breakfast' || meal.type === 'lunch') ? meal.type : 'dinner';
-
-        modalViewYear = today.getFullYear();
-        modalViewMonth = today.getMonth();
-        modalSelectedDateStr = formatDateISO(today);
-
-        renderModalCalendar();
-        setupModalSides(meal);
-        document.getElementById('menu-sched-modal').style.display = 'flex';
-    };
-
-    window.changeModalMonth = function(delta) {
-        modalViewMonth += delta;
-        if (modalViewMonth > 11) { modalViewMonth = 0; modalViewYear++; }
-        else if (modalViewMonth < 0) { modalViewMonth = 11; modalViewYear--; }
-        renderModalCalendar();
-    };
-
-    function renderModalCalendar() {
-        const grid = document.getElementById('modal-cal-grid');
-        const title = document.getElementById('modal-cal-month-title');
-        const firstDay = new Date(modalViewYear, modalViewMonth, 1);
-        const lastDay = new Date(modalViewYear, modalViewMonth + 1, 0);
-        title.textContent = firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-
-        const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-        let html = dayLabels.map(d => `<div class="cal-day-label">${d}</div>`).join('');
-
-        for (let i = 0; i < firstDay.getDay(); i++) {
-            html += `<div class="mini-cal-cell" style="border:none; background:transparent;"></div>`;
-        }
-
-        for (let day = 1; day <= lastDay.getDate(); day++) {
-            const iso = `${modalViewYear}-${String(modalViewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            const dayData = getNormalizedDay(iso);
-
-            let classes = ['mini-cal-cell'];
-            if (iso === modalSelectedDateStr) classes.push('selected-date');
-
-            let dots = '';
-            if (dayData.breakfast?.mealId) dots += `<span class="dot-b"></span>`;
-            if (dayData.lunch?.mealId) dots += `<span class="dot-l"></span>`;
-            if (dayData.dinner?.mealId) dots += `<span class="dot-d"></span>`;
-
-            html += `
-                <div class="${classes.join(' ')}" onclick="selectModalDate('${iso}')">
-                    <div style="font-size:0.78rem; font-weight:700; color:var(--primary);">${day}</div>
-                    <div class="meal-dots">${dots}</div>
-                </div>
-            `;
-        }
-
-        grid.innerHTML = html;
-        document.getElementById('modal-selected-date-label').textContent = formatReadableDate(modalSelectedDateStr);
-    }
-
-    window.selectModalDate = function(dateISO) {
-        modalSelectedDateStr = dateISO;
-        renderModalCalendar();
-    };
-
-    function setupModalSides(meal) {
-        const sidesContainer = document.getElementById('modal-sides-section');
-        const checkboxesDiv = document.getElementById('modal-sides-checkboxes');
-
-        if (meal.type === 'side' || !meal.compatibleSides?.length) {
-            sidesContainer.style.display = 'none';
-            checkboxesDiv.innerHTML = '';
-            return;
-        }
-
-        const validSides = meal.compatibleSides.map(sId => meals.find(m => m.id === sId)).filter(Boolean);
-        if (validSides.length === 0) {
-            sidesContainer.style.display = 'none';
-            checkboxesDiv.innerHTML = '';
-            return;
-        }
-
-        sidesContainer.style.display = 'block';
-        checkboxesDiv.innerHTML = validSides.map(s => `
-            <div class="checkbox-row">
-                <input type="checkbox" value="${s.id}" class="modal-side-chk" onchange="enforceModalMaxSides(this)">
-                <span>${s.name}</span>
-            </div>
-        `).join('');
-    }
-
-    window.enforceModalMaxSides = function(checkbox) {
-        if (document.querySelectorAll('.modal-side-chk:checked').length > 2) {
-            alert('Maximum of 2 side dishes.');
-            checkbox.checked = false;
-        }
-    };
-
-    window.closeMenuSchedModal = function() {
-        document.getElementById('menu-sched-modal').style.display = 'none';
-        menuModalMealId = null;
-    };
-
-    window.saveMenuModalSchedule = function() {
-        if (!modalSelectedDateStr || !menuModalMealId) return;
-        const meal = meals.find(m => m.id === menuModalMealId);
-        if (!meal) return;
-
-        const targetSlot = document.getElementById('modal-slot-select').value;
-        const dayData = getNormalizedDay(modalSelectedDateStr);
-
-        if (meal.type === 'side') {
-            const existingDinner = dayData.dinner || { mealId: null, sides: [] };
-            const updatedSides = Array.from(new Set([...(existingDinner.sides || []), meal.id])).slice(0, 2);
-            dayData.dinner = { mealId: existingDinner.mealId, sides: updatedSides };
-        } else if (targetSlot === 'dinner') {
-            const selectedSides = Array.from(document.querySelectorAll('.modal-side-chk:checked')).map(cb => Number(cb.value));
-            dayData.dinner = { mealId: meal.id, sides: selectedSides };
-        } else {
-            dayData[targetSlot] = { mealId: meal.id };
-        }
-
-        schedule[modalSelectedDateStr] = dayData;
-        saveData();
-        closeMenuSchedModal();
-        renderCalendar();
-        renderDayView();
-    };
-
-    window.populateCookDateDropdown = function() {
-        const select = document.getElementById('cook-date-select');
-        const sortedDates = Object.keys(schedule).sort();
-
-        if (sortedDates.length === 0) {
-            select.innerHTML = `<option value="">No meals scheduled yet</option>`;
-            document.getElementById('cookbook-output').innerHTML = '<div class="card"><p style="color:#888; margin:0;">Assign meals on the Calendar tab first to use Cook Mode.</p></div>';
-            return;
-        }
-
-        select.innerHTML = sortedDates.map(dateStr => {
-            const dayData = getNormalizedDay(dateStr);
-            const names = ['breakfast', 'lunch', 'dinner']
-                .map(s => dayData[s]?.mealId ? meals.find(m => m.id === dayData[s].mealId)?.name : null)
-                .filter(Boolean);
-            const label = names.length ? `${formatReadableDate(dateStr)} — ${names.join(' / ')}` : formatReadableDate(dateStr);
-            return `<option value="${dateStr}">${label}</option>`;
-        }).join('');
-
-        const todayISO = formatDateISO(today);
-        if (sortedDates.includes(todayISO)) select.value = todayISO;
-        else if (sortedDates.includes(selectedDateStr)) select.value = selectedDateStr;
-
-        renderCookBook();
-    };
-
-    window.renderCookBook = function() {
-        const dateISO = document.getElementById('cook-date-select').value;
-        const output = document.getElementById('cookbook-output');
-
-        if (!dateISO || !schedule[dateISO]) {
-            output.innerHTML = '<div class="card"><p style="color:#888; margin:0;">No meals scheduled for this date.</p></div>';
-            return;
-        }
-
-        const dayData = getNormalizedDay(dateISO);
-        const sections = [];
-
-        if (dayData.breakfast?.mealId) {
-            const m = meals.find(x => x.id === dayData.breakfast.mealId);
-            if (m) sections.push({ slotLabel: 'Breakfast', tagClass: 'tag-breakfast', item: m });
-        }
-        if (dayData.lunch?.mealId) {
-            const m = meals.find(x => x.id === dayData.lunch.mealId);
-            if (m) sections.push({ slotLabel: 'Lunch', tagClass: 'tag-lunch', item: m });
-        }
-        if (dayData.dinner?.mealId) {
-            const m = meals.find(x => x.id === dayData.dinner.mealId);
-            if (m) sections.push({ slotLabel: 'Dinner', tagClass: 'tag-dinner', item: m });
-        }
-        if (dayData.dinner?.sides) {
-            dayData.dinner.sides.forEach(sId => {
-                const s = meals.find(x => x.id === sId);
-                if (s) sections.push({ slotLabel: 'Dinner Side', tagClass: 'badge-side', item: s });
-            });
-        }
-
-        if (sections.length === 0) {
-            output.innerHTML = '<div class="card"><p style="color:#888; margin:0;">No recipes found for this date.</p></div>';
-            return;
-        }
-
-        output.innerHTML = sections.map(({ slotLabel, tagClass, item }) => {
-            const ingHTML = item.ingredients.map(ing => `
-                <label class="cook-step-item" onclick="toggleCookItem(this, event)">
-                    <input type="checkbox"> <span>${ing}</span>
-                </label>
-            `).join('');
-
-            const steps = Array.isArray(item.instructions) ? item.instructions : [item.instructions];
-            const stepsHTML = steps.map((step, i) => `
-                <label class="cook-step-item" onclick="toggleCookItem(this, event)">
-                    <input type="checkbox"> <span><strong>Step ${i + 1}:</strong> ${step}</span>
-                </label>
-            `).join('');
-
-            return `
-                <div class="card">
-                    <span class="slot-tag ${tagClass}">${slotLabel}</span>
-                    <h3 style="margin-top:8px;">${item.name}</h3>
-                    <p style="margin-bottom:4px; font-weight:600; font-size:0.85rem; color:#475569;">Ingredients:</p>
-                    <div style="margin-bottom:12px;">${ingHTML}</div>
-                    <p style="margin-bottom:4px; font-weight:600; font-size:0.85rem; color:#475569;">Instructions:</p>
-                    <div>${stepsHTML}</div>
-                </div>
-            `;
-        }).join('');
-    };
-
-    window.toggleCookItem = function(labelEl, event) {
-        const checkbox = labelEl.querySelector('input[type="checkbox"]');
-        if (event.target !== checkbox) checkbox.checked = !checkbox.checked;
-        labelEl.classList.toggle('completed', checkbox.checked);
-        event.stopPropagation();
-    };
-
-    window.setDatePreset = function(preset) {
-        const now = new Date();
-        let start = new Date(now);
-        let end = new Date(now);
-
-        if (preset === 'thisWeek') end.setDate(now.getDate() + 6);
-        else if (preset === 'nextWeek') { start.setDate(now.getDate() + 7); end.setDate(now.getDate() + 13); }
-        else if (preset === 'twoWeeks') end.setDate(now.getDate() + 13);
-        else if (preset === 'thisMonth') {
-            start = new Date(now.getFullYear(), now.getMonth(), 1);
-            end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-        }
-
-        document.getElementById('grocery-start-date').value = formatDateISO(start);
-        document.getElementById('grocery-end-date').value = formatDateISO(end);
-        generateRangeGroceryList();
-    };
-
-    function getScheduledItemsInRange(startISO, endISO) {
-        const results = [];
-        Object.keys(schedule).sort().forEach(dateStr => {
-            if (dateStr >= startISO && dateStr <= endISO) {
-                const dayData = getNormalizedDay(dateStr);
-                if (dayData.breakfast?.mealId) {
-                    const m = meals.find(x => x.id === dayData.breakfast.mealId);
-                    if (m) results.push({ date: dateStr, slot: 'Breakfast', item: m });
-                }
-                if (dayData.lunch?.mealId) {
-                    const m = meals.find(x => x.id === dayData.lunch.mealId);
-                    if (m) results.push({ date: dateStr, slot: 'Lunch', item: m });
-                }
-                if (dayData.dinner?.mealId) {
-                    const m = meals.find(x => x.id === dayData.dinner.mealId);
-                    if (m) results.push({ date: dateStr, slot: 'Dinner', item: m });
-                }
-                if (dayData.dinner?.sides) {
-                    dayData.dinner.sides.forEach(sId => {
-                        const s = meals.find(x => x.id === sId);
-                        if (s) results.push({ date: dateStr, slot: 'Side', item: s });
-                    });
-                }
-            }
-        });
-        return results;
-    }
-
-    function parseQuantity(token) {
-        if (token.includes('/')) {
-            const [num, den] = token.split('/').map(Number);
-            return den ? num / den : 1;
-        }
-        return parseFloat(token) || 1;
-    }
-
-    function parseIngredientString(rawStr) {
-        const cleaned = rawStr.trim();
-        const match = cleaned.match(/^([\d\.\/]+)\s+(.*)$/);
-        if (match) return { qty: parseQuantity(match[1]), itemText: match[2] };
-        return { qty: 1, itemText: cleaned };
-    }
-
-    function normalizeItemName(name) {
-        let n = name.toLowerCase().trim();
-        if (n.endsWith('es') && n.length > 3) n = n.slice(0, -2);
-        else if (n.endsWith('s') && n.length > 3) n = n.slice(0, -1);
-        return n.replace(/^(jar of|cans of|can of)\s+/, '');
-    }
-
-    function aggregateIngredients(rawList) {
-        const map = {};
-        rawList.forEach(raw => {
-            const { qty, itemText } = parseIngredientString(raw);
-            const normalizedKey = normalizeItemName(itemText);
-            if (!map[normalizedKey]) {
-                map[normalizedKey] = { displayBase: itemText, totalQty: 0, hasNumericQty: true };
-            }
-            if (/^[\d\.\/]+/.test(raw.trim())) map[normalizedKey].totalQty += qty;
-            else map[normalizedKey].hasNumericQty = false;
-        });
-
-        return Object.values(map).map(entry => {
-            if (entry.totalQty > 0 && entry.hasNumericQty) {
-                const formattedQty = Number.isInteger(entry.totalQty) ? entry.totalQty : entry.totalQty.toFixed(1);
-                return `${formattedQty} ${entry.displayBase}`;
-            }
-            return entry.displayBase;
-        });
-    }
-
-    window.generateRangeGroceryList = function() {
-        const startISO = document.getElementById('grocery-start-date').value;
-        const endISO = document.getElementById('grocery-end-date').value;
-        const output = document.getElementById('grocery-output');
-        const summary = document.getElementById('range-meals-summary');
-
-        if (!startISO || !endISO || startISO > endISO) {
-            summary.textContent = "Please select a valid start and end date.";
-            output.innerHTML = '<p style="color: #888; margin: 0;">Invalid date range.</p>';
-            return;
-        }
-
-        const scheduledEntries = getScheduledItemsInRange(startISO, endISO);
-        if (scheduledEntries.length === 0) {
-            summary.textContent = "0 meals scheduled in this window.";
-            output.innerHTML = '<p style="color: #888; margin: 0;">No meals assigned to dates in this window.</p>';
-            return;
-        }
-
-        summary.innerHTML = `<strong>Pulling ingredients for ${scheduledEntries.length} meal(s):</strong><br>` +
-            scheduledEntries.map(e => `• ${formatReadableDate(e.date)} (${e.slot}): ${e.item.name}`).join('<br>');
-
-        const combined = aggregateIngredients(scheduledEntries.flatMap(e => e.item.ingredients));
-
-        output.innerHTML = combined.map((ing, idx) => `
-            <div class="grocery-item" id="grocery-row-${idx}" onclick="toggleGroceryItem(${idx}, event)">
-                <input type="checkbox" id="grocery-chk-${idx}"> <span>${ing}</span>
-            </div>
-        `).join('');
-    };
-
-    window.toggleGroceryItem = function(idx, event) {
-        const row = document.getElementById(`grocery-row-${idx}`);
-        const checkbox = document.getElementById(`grocery-chk-${idx}`);
-        if (event.target !== checkbox) checkbox.checked = !checkbox.checked;
-        row.classList.toggle('checked', checkbox.checked);
-        event.stopPropagation();
-    };
-
-    window.copyGroceryList = function() {
-        const startISO = document.getElementById('grocery-start-date').value;
-        const endISO = document.getElementById('grocery-end-date').value;
-        const scheduledEntries = getScheduledItemsInRange(startISO, endISO);
-        if (scheduledEntries.length === 0) return alert('No items scheduled in this date range.');
-
-        const combined = aggregateIngredients(scheduledEntries.flatMap(e => e.item.ingredients));
-        const remaining = combined.filter((_, idx) => !document.getElementById(`grocery-chk-${idx}`)?.checked);
-        if (remaining.length === 0) return alert('All items are already checked off!');
-
-        const text = `Grocery List (${formatReadableDate(startISO)} – ${formatReadableDate(endISO)}):\n\n` +
-            remaining.map(i => `• ${i}`).join('\n');
-
-        navigator.clipboard.writeText(text).then(() => alert('Remaining shopping list copied!'));
-    };
-
-    window.setMenuFilter = function(filterKey, btn) {
-        menuFilter = filterKey;
-        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    /* Menu */
+    window.setFilter = function(f, btn) {
+        activeFilter = f;
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
         btn.classList.add('active');
         renderMenu();
     };
 
     function renderMenu() {
-        const container = document.getElementById('meal-menu-list');
-        if (!container) return;
-
-        const filtered = meals.filter(m => {
-            const itemType = m.type || 'meal';
-            if (menuFilter === 'all') return true;
-            return itemType === menuFilter;
+        const q = (document.getElementById('menu-search')?.value || '').trim().toLowerCase();
+        const items = meals.filter(m => {
+            const t = m.type || 'meal';
+            if (activeFilter !== 'all' && t !== activeFilter) return false;
+            if (!q) return true;
+            return m.name.toLowerCase().includes(q) || m.ingredients.some(i => i.toLowerCase().includes(q));
         });
 
-        if (filtered.length === 0) {
-            container.innerHTML = '<div class="card"><p style="margin:0; color:var(--muted);">No recipes in this category yet.</p></div>';
+        const listEl = document.getElementById('menu-list');
+        if (!items.length) {
+            listEl.innerHTML = `<div class="card"><p style="color:var(--muted); margin:0;">No matching recipes.</p></div>`;
             return;
         }
 
-        container.innerHTML = filtered.map(item => renderItemCard(item)).join('');
-    }
-
-    function renderItemCard(item) {
-        const instructionHTML = Array.isArray(item.instructions)
-            ? `<ol class="instruction-list">${item.instructions.map(step => `<li>${step}</li>`).join('')}</ol>`
-            : `<p>${item.instructions}</p>`;
-
-        const typeBadges = {
-            breakfast: '<span class="slot-tag tag-breakfast">Breakfast</span>',
-            lunch: '<span class="slot-tag tag-lunch">Lunch</span>',
-            side: '<span class="badge-side">Side Dish</span>',
-            meal: '<span class="slot-tag tag-dinner">Dinner</span>'
+        const badgeMap = {
+            breakfast: `<span class="badge b-breakfast">Breakfast</span>`,
+            lunch: `<span class="badge b-lunch">Lunch</span>`,
+            side: `<span class="badge b-side">Side</span>`,
+            meal: `<span class="badge b-dinner">Dinner</span>`
         };
-        const badge = typeBadges[item.type || 'meal'] || typeBadges.meal;
 
-        let compatibleText = '';
-        if (item.type !== 'side' && item.compatibleSides?.length > 0) {
-            const sideNames = item.compatibleSides.map(sId => meals.find(m => m.id === sId)?.name).filter(Boolean).join(', ');
-            if (sideNames) compatibleText = `<p style="margin-top:6px; font-size:0.82rem; color:#4f46e5;"><strong>Suggested Sides:</strong> ${sideNames}</p>`;
-        }
-
-        const lastDate = getLastPlannedDateStr(item.id);
-        return `
-            <div class="card">
-                <div style="margin-bottom:6px;">${badge}</div>
+        listEl.innerHTML = items.map(item => {
+            const steps = Array.isArray(item.instructions) ? item.instructions : [item.instructions];
+            const stepsHtml = steps.filter(Boolean).length
+                ? `<ol class="steps">${steps.filter(Boolean).map(st => `<li>${st}</li>`).join('')}</ol>` : '';
+            const last = lastPlannedISO(item.id);
+            return `<div class="card">
+                <div style="margin-bottom:6px;">${badgeMap[item.type || 'meal'] || badgeMap.meal}</div>
                 <h3>${item.name}</h3>
-                <div><span class="last-planned-tag">🕒 Last planned: ${lastDate ? formatReadableDate(lastDate) : 'Never'}</span></div>
-                <p style="margin-bottom:4px;"><strong>Ingredients:</strong></p>
-                <p>${item.ingredients.join('<br>')}</p>
-                <p style="margin-bottom:4px; margin-top:8px;"><strong>Instructions:</strong></p>
-                ${instructionHTML}
-                ${compatibleText}
+                <span class="last-tag">Last planned: ${last ? fmtDate(last) : 'Never'}</span>
+                <p><strong>Ingredients:</strong>\n${item.ingredients.join('\n')}</p>
+                ${stepsHtml ? `<p style="margin-bottom:4px;"><strong>Steps:</strong></p>${stepsHtml}` : ''}
                 <div style="display:flex; gap:6px; margin-top:10px;">
-                    <button class="action-btn" style="margin-bottom:0; flex:1; background:var(--primary);" onclick="openMenuSchedModal(${item.id})">Add to Calendar</button>
-                    <button class="secondary-btn" onclick="startEditMeal(${item.id})">Edit</button>
-                    <button class="danger-btn" onclick="deleteMeal(${item.id})">Delete</button>
+                    <button class="btn-primary" style="flex:1; padding:9px; font-size:0.86rem;" onclick="openModal(${item.id})">Schedule</button>
+                    <button class="btn-soft" onclick="editRecipe(${item.id})">Edit</button>
+                    <button class="btn-danger" onclick="removeRecipe(${item.id})">Delete</button>
                 </div>
-            </div>
-        `;
+            </div>`;
+        }).join('');
     }
 
-    window.saveMeal = function() {
-        const type = document.getElementById('new-type').value;
-        const name = document.getElementById('new-name').value.trim();
-        const ingredientsText = document.getElementById('new-ingredients').value.trim();
-        const instructionsText = document.getElementById('new-instructions').value.trim();
+    /* Cook Mode */
+    function loadCookDates() {
+        const dates = Object.keys(schedule).sort();
+        const sel = document.getElementById('cook-date');
+        if (!dates.length) {
+            sel.innerHTML = `<option value="">No scheduled days</option>`;
+            document.getElementById('cook-list').innerHTML = `<div class="card"><p style="color:var(--muted); margin:0;">Plan meals on the Calendar tab first.</p></div>`;
+            return;
+        }
+        sel.innerHTML = dates.map(iso => {
+            const d = normalizeDay(iso);
+            const names = ['breakfast', 'lunch', 'dinner'].map(k => d[k]?.mealId ? meals.find(m => m.id === d[k].mealId)?.name : null).filter(Boolean);
+            return `<option value="${iso}">${fmtDate(iso)}${names.length ? ` — ${names.join(', ')}` : ''}</option>`;
+        }).join('');
+        const todayISO = toISO(nowDate);
+        if (dates.includes(todayISO)) sel.value = todayISO;
+        else if (dates.includes(selectedDate)) sel.value = selectedDate;
+        renderCookMode();
+    }
 
-        if (!name || !ingredientsText) return alert('Please enter a name and at least one ingredient.');
+    window.renderCookMode = function() {
+        const iso = document.getElementById('cook-date').value;
+        const out = document.getElementById('cook-list');
+        if (!iso || !schedule[iso]) {
+            out.innerHTML = `<div class="card"><p style="color:var(--muted); margin:0;">Nothing planned for this date.</p></div>`;
+            return;
+        }
+        const d = normalizeDay(iso);
+        const blocks = [];
+        const slotMeta = [
+            { key: 'breakfast', label: 'Breakfast', cls: 'b-breakfast' },
+            { key: 'lunch', label: 'Lunch', cls: 'b-lunch' },
+            { key: 'dinner', label: 'Dinner', cls: 'b-dinner' }
+        ];
 
-        const ingredients = ingredientsText.split('\n').map(i => i.trim()).filter(Boolean);
-        const instructions = instructionsText.split('\n').map(i => i.trim()).filter(Boolean);
+        slotMeta.forEach(({ key, label, cls }) => {
+            const entry = d[key];
+            if (entry?.mealId) {
+                const m = meals.find(x => x.id === entry.mealId);
+                if (m) blocks.push({ label, cls, m });
+            }
+            if (entry?.sides?.length) {
+                entry.sides.forEach(id => {
+                    const s = meals.find(x => x.id === id);
+                    if (s) blocks.push({ label: `${label} Side`, cls: 'b-side', m: s });
+                });
+            }
+        });
 
-        let compatibleSides = [];
-        if (type !== 'side') {
-            compatibleSides = Array.from(document.querySelectorAll('.pairing-chk:checked')).map(cb => Number(cb.value));
+        if (!blocks.length) {
+            out.innerHTML = `<div class="card"><p style="color:var(--muted); margin:0;">No recipes found.</p></div>`;
+            return;
         }
 
-        if (editingMealId) {
-            const item = meals.find(m => m.id === editingMealId);
+        out.innerHTML = blocks.map(({ label, cls, m }) => {
+            const steps = Array.isArray(m.instructions) ? m.instructions : [m.instructions];
+            return `<div class="card">
+                <span class="badge ${cls}">${label}</span>
+                <h3 style="margin-top:8px;">${m.name}</h3>
+                <p style="margin-bottom:4px; font-weight:600; font-size:0.84rem; color:var(--muted);">Ingredients</p>
+                <div style="margin-bottom:10px;">${m.ingredients.map(ing => `<label class="tap-item" onclick="toggleTap(this, event)"><input type="checkbox"><span>${ing}</span></label>`).join('')}</div>
+                <p style="margin-bottom:4px; font-weight:600; font-size:0.84rem; color:var(--muted);">Steps</p>
+                <div>${steps.filter(Boolean).map((st, idx) => `<label class="tap-item" onclick="toggleTap(this, event)"><input type="checkbox"><span><strong>${idx + 1}.</strong> ${st}</span></label>`).join('')}</div>
+            </div>`;
+        }).join('');
+    };
+
+    window.resetCookChecks = function() {
+        document.querySelectorAll('#cook-list .tap-item').forEach(row => {
+            row.classList.remove('done');
+            const cb = row.querySelector('input[type="checkbox"]');
+            if (cb) cb.checked = false;
+        });
+    };
+
+    window.toggleTap = function(row, ev) {
+        const cb = row.querySelector('input[type="checkbox"]');
+        if (ev.target !== cb) cb.checked = !cb.checked;
+        row.classList.toggle('done', cb.checked);
+        ev.stopPropagation();
+    };
+
+    /* Groceries */
+    window.applyPreset = function(p) {
+        const s = new Date();
+        const e = new Date();
+        if (p === 'week') e.setDate(s.getDate() + 6);
+        else if (p === 'nextWeek') { s.setDate(s.getDate() + 7); e.setDate(s.getDate() + 13); }
+        else if (p === 'twoWeeks') e.setDate(s.getDate() + 13);
+        else if (p === 'month') {
+            s.setDate(1);
+            e.setFullYear(s.getFullYear(), s.getMonth() + 1, 0);
+        }
+        document.getElementById('g-start').value = toISO(s);
+        document.getElementById('g-end').value = toISO(e);
+        buildGroceryList();
+    };
+
+    function rangeEntries(startISO, endISO) {
+        const list = [];
+        const slotLabels = { breakfast: 'B', lunch: 'L', dinner: 'D' };
+        Object.keys(schedule).sort().forEach(iso => {
+            if (iso < startISO || iso > endISO) return;
+            const d = normalizeDay(iso);
+            ['breakfast', 'lunch', 'dinner'].forEach(k => {
+                const entry = d[k];
+                if (entry?.mealId) {
+                    const m = meals.find(x => x.id === entry.mealId);
+                    if (m) list.push({ iso, slot: slotLabels[k], m });
+                }
+                if (entry?.sides?.length) {
+                    entry.sides.forEach(id => {
+                        const s = meals.find(x => x.id === id);
+                        if (s) list.push({ iso, slot: `${slotLabels[k]} Side`, m: s });
+                    });
+                }
+            });
+        });
+        return list;
+    }
+
+    function qtyValue(tok) {
+        if (tok.includes('/')) {
+            const [a, b] = tok.split('/').map(Number);
+            return b ? a / b : 1;
+        }
+        const n = parseFloat(tok);
+        return Number.isFinite(n) ? n : 1;
+    }
+
+    function mergeIngredients(rawLines) {
+        const map = new Map();
+        rawLines.forEach(line => {
+            const clean = line.trim();
+            if (!clean) return;
+            const m = clean.match(/^([\d./]+)\s+(.*)$/);
+            const hasQty = Boolean(m);
+            const qty = hasQty ? qtyValue(m[1]) : 1;
+            const text = hasQty ? m[2].trim() : clean;
+            const key = text.toLowerCase().replace(/^(can|cans|jar) of\s+/, '').replace(/(es|s)$/, '');
+
+            if (!map.has(key)) map.set(key, { text, qty: 0, countable: true });
+            const entry = map.get(key);
+            if (hasQty) entry.qty += qty;
+            else entry.countable = false;
+        });
+
+        return Array.from(map.values()).map(e => {
+            if (e.countable && e.qty > 0) {
+                const num = Number.isInteger(e.qty) ? e.qty : Number(e.qty.toFixed(1));
+                return `${num} ${e.text}`;
+            }
+            return e.text;
+        });
+    }
+
+    window.buildGroceryList = function() {
+        const startISO = document.getElementById('g-start').value;
+        const endISO = document.getElementById('g-end').value;
+        const sumEl = document.getElementById('g-summary');
+        const outEl = document.getElementById('g-list');
+
+        if (!startISO || !endISO || startISO > endISO) {
+            sumEl.textContent = 'Pick a valid date range.';
+            outEl.innerHTML = `<p style="color:var(--muted); margin:0;">—</p>`;
+            return;
+        }
+        const entries = rangeEntries(startISO, endISO);
+        if (!entries.length) {
+            sumEl.textContent = '0 meals scheduled.';
+            outEl.innerHTML = `<p style="color:var(--muted); margin:0;">No meals scheduled in this range.</p>`;
+            return;
+        }
+
+        sumEl.innerHTML = `<strong>${entries.length} scheduled item(s):</strong> ` + entries.map(e => `${fmtDate(e.iso)} (${e.slot}): ${e.m.name}`).join(' · ');
+        const merged = mergeIngredients(entries.flatMap(e => e.m.ingredients));
+        outEl.innerHTML = merged.map((item, idx) => `<div class="tap-item" id="g-row-${idx}" onclick="toggleGrocery(${idx}, event)">
+            <input type="checkbox" id="g-cb-${idx}"><span>${item}</span>
+        </div>`).join('');
+    };
+
+    window.toggleGrocery = function(idx, ev) {
+        const row = document.getElementById(`g-row-${idx}`);
+        const cb = document.getElementById(`g-cb-${idx}`);
+        if (ev.target !== cb) cb.checked = !cb.checked;
+        row.classList.toggle('done', cb.checked);
+        ev.stopPropagation();
+    };
+
+    window.copyShoppingList = function() {
+        const startISO = document.getElementById('g-start').value;
+        const endISO = document.getElementById('g-end').value;
+        const entries = rangeEntries(startISO, endISO);
+        if (!entries.length) return alert('No meals in this date range.');
+        const merged = mergeIngredients(entries.flatMap(e => e.m.ingredients));
+        const left = merged.filter((_, i) => !document.getElementById(`g-cb-${i}`)?.checked);
+        if (!left.length) return alert('Everything is checked off.');
+        navigator.clipboard.writeText(left.map(x => `• ${x}`).join('\n')).then(() => alert('Copied remaining list.'));
+    };
+
+    /* Add / Edit Recipe */
+    window.openNewRecipe = function(btn) {
+        editingId = null;
+        document.getElementById('recipe-title').textContent = 'New Recipe';
+        document.getElementById('r-cancel').style.display = 'none';
+        document.getElementById('r-type').value = 'meal';
+        document.getElementById('r-name').value = '';
+        document.getElementById('r-ingredients').value = '';
+        document.getElementById('r-steps').value = '';
+        toggleRecipeSides();
+        renderRecipeSideChecks([]);
+        openView('add', btn);
+    };
+
+    window.toggleRecipeSides = function() {
+        document.getElementById('r-sides-wrap').style.display = document.getElementById('r-type').value === 'side' ? 'none' : 'block';
+    };
+
+    function renderRecipeSideChecks(selectedIds) {
+        const sides = meals.filter(m => m.type === 'side');
+        const box = document.getElementById('r-sides-list');
+        if (!sides.length) { box.innerHTML = `<span style="font-size:0.84rem; color:var(--muted);">No sides yet.</span>`; return; }
+        box.innerHTML = sides.map(s => `<label class="check-opt">
+            <input type="checkbox" class="r-side-cb" value="${s.id}" ${selectedIds.includes(s.id) ? 'checked' : ''}>
+            <span>${s.name}</span>
+        </label>`).join('');
+    }
+
+    window.editRecipe = function(id) {
+        const item = meals.find(m => m.id === id);
+        if (!item) return;
+        editingId = id;
+        document.getElementById('recipe-title').textContent = `Edit: ${item.name}`;
+        document.getElementById('r-cancel').style.display = 'block';
+        document.getElementById('r-type').value = item.type || 'meal';
+        document.getElementById('r-name').value = item.name;
+        document.getElementById('r-ingredients').value = item.ingredients.join('\n');
+        document.getElementById('r-steps').value = (Array.isArray(item.instructions) ? item.instructions : [item.instructions]).filter(Boolean).join('\n');
+        toggleRecipeSides();
+        renderRecipeSideChecks(item.compatibleSides || []);
+        openView('add', document.getElementById('nav-add'));
+    };
+
+    window.cancelRecipeEdit = () => openView('menu', document.getElementById('nav-menu'));
+
+    window.saveRecipe = function() {
+        const type = document.getElementById('r-type').value;
+        const name = document.getElementById('r-name').value.trim();
+        const ingredients = document.getElementById('r-ingredients').value.split('\n').map(s => s.trim()).filter(Boolean);
+        const instructions = document.getElementById('r-steps').value.split('\n').map(s => s.trim()).filter(Boolean);
+        if (!name || !ingredients.length) return alert('Enter a name and at least one ingredient.');
+
+        const compatibleSides = type === 'side' ? [] : Array.from(document.querySelectorAll('.r-side-cb:checked')).map(c => Number(c.value));
+        if (editingId) {
+            const item = meals.find(m => m.id === editingId);
             if (item) Object.assign(item, { type, name, ingredients, instructions, compatibleSides });
         } else {
             meals.push({ id: Date.now(), type, name, ingredients, instructions, compatibleSides });
         }
-
-        saveData();
-        resetMealForm();
-        switchTab('meals', document.getElementById('meals-tab-btn'));
+        persistMeals();
+        openView('menu', document.getElementById('nav-menu'));
     };
 
-    window.deleteMeal = function(id) {
-        if (!confirm('Delete this item from your menu?')) return;
+    window.removeRecipe = function(id) {
+        if (!confirm('Delete this recipe?')) return;
         meals = meals.filter(m => m.id !== id);
-        meals.forEach(m => {
-            if (m.compatibleSides) m.compatibleSides = m.compatibleSides.filter(sId => sId !== id);
+        meals.forEach(m => { if (m.compatibleSides) m.compatibleSides = m.compatibleSides.filter(x => x !== id); });
+        Object.keys(schedule).forEach(iso => {
+            const d = normalizeDay(iso);
+            ['breakfast', 'lunch', 'dinner'].forEach(k => {
+                if (!d[k]) return;
+                if (d[k].mealId === id) d[k].mealId = null;
+                if (d[k].sides) d[k].sides = d[k].sides.filter(x => x !== id);
+                if (!slotHasContent(d[k])) d[k] = null;
+            });
+            if (!slotHasContent(d.breakfast) && !slotHasContent(d.lunch) && !slotHasContent(d.dinner)) {
+                delete schedule[iso];
+            } else {
+                schedule[iso] = d;
+            }
         });
-        Object.keys(schedule).forEach(dateStr => {
-            const dayData = getNormalizedDay(dateStr);
-            if (dayData.breakfast?.mealId === id) dayData.breakfast = null;
-            if (dayData.lunch?.mealId === id) dayData.lunch = null;
-            if (dayData.dinner?.mealId === id) dayData.dinner = null;
-            else if (dayData.dinner?.sides) dayData.dinner.sides = dayData.dinner.sides.filter(sId => sId !== id);
-
-            if (!dayData.breakfast && !dayData.lunch && !dayData.dinner) delete schedule[dateStr];
-            else schedule[dateStr] = dayData;
-        });
-        saveData();
+        persistMeals();
+        persistSchedule();
         renderMenu();
         renderCalendar();
-        renderDayView();
+        renderDaySlots();
     };
 
-    window.exportData = function() {
-        const payload = { meals, schedule };
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
-        const a = document.createElement('a');
-        a.setAttribute("href", dataStr);
-        a.setAttribute("download", "meal_planner_backup.json");
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+    /* Quick Modal */
+    window.openModal = function(id) {
+        const meal = meals.find(m => m.id === id);
+        if (!meal) return;
+        modalMealId = id;
+        document.getElementById('modal-title').textContent = meal.name;
+        document.getElementById('modal-slot').value = (meal.type === 'breakfast' || meal.type === 'lunch') ? meal.type : 'dinner';
+        modalYear = nowDate.getFullYear();
+        modalMonth = nowDate.getMonth();
+        modalDate = selectedDate;
+        renderModalGrid();
+        refreshModalSides();
+        document.getElementById('sched-modal').style.display = 'flex';
     };
 
-    window.importData = function(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            try {
-                const imported = JSON.parse(e.target.result);
-                if (Array.isArray(imported)) meals = imported;
-                else if (imported && Array.isArray(imported.meals)) {
-                    meals = imported.meals;
-                    schedule = imported.schedule || {};
-                } else return alert('Invalid backup file.');
-                saveData();
-                renderMenu();
-                renderCalendar();
-                renderDayView();
-                alert('Backup restored!');
-            } catch {
-                alert('Error reading JSON file.');
-            }
-        };
-        reader.readAsText(file, "UTF-8");
+    window.refreshModalSides = function() {
+        const meal = meals.find(m => m.id === modalMealId);
+        const sideWrap = document.getElementById('modal-sides-wrap');
+        const allSides = meals.filter(m => m.type === 'side');
+
+        if (!meal || meal.type === 'side' || !allSides.length) {
+            sideWrap.style.display = 'none';
+            return;
+        }
+
+        const suggestedIds = meal.compatibleSides || [];
+        const suggested = suggestedIds.map(x => allSides.find(s => s.id === x)).filter(Boolean);
+        const ordered = [...suggested, ...allSides.filter(s => !suggested.includes(s))];
+
+        sideWrap.style.display = 'block';
+        document.getElementById('modal-sides-list').innerHTML = ordered.map(s => `<label class="check-opt">
+            <input type="checkbox" class="m-side-cb" value="${s.id}" onchange="capSides(this, '.m-side-cb')">
+            <span>${s.name}${suggested.includes(s) ? ' <em style="font-size:0.76rem; color:var(--muted);">(suggested)</em>' : ''}</span>
+        </label>`).join('');
+    };
+
+    window.shiftModalMonth = function(step) {
+        modalMonth += step;
+        if (modalMonth > 11) { modalMonth = 0; modalYear++; }
+        else if (modalMonth < 0) { modalMonth = 11; modalYear--; }
+        renderModalGrid();
+    };
+
+    function renderModalGrid() {
+        const first = new Date(modalYear, modalMonth, 1);
+        const last = new Date(modalYear, modalMonth + 1, 0);
+        document.getElementById('modal-month-label').textContent = first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        const dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        let html = dows.map(x => `<div class="month-dow">${x}</div>`).join('');
+        for (let i = 0; i < first.getDay(); i++) html += `<div class="month-cell empty"></div>`;
+        for (let day = 1; day <= last.getDate(); day++) {
+            const iso = `${modalYear}-${String(modalMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            html += `<div class="mini-cell ${iso === modalDate ? 'picked' : ''}" onclick="pickModalDate('${iso}')">
+                <span style="font-size:0.78rem; font-weight:700;">${day}</span>
+                <div class="dots">${dayDots(iso)}</div>
+            </div>`;
+        }
+        document.getElementById('modal-grid').innerHTML = html;
+        document.getElementById('modal-date-text').textContent = fmtDate(modalDate);
+    }
+
+    window.pickModalDate = function(iso) {
+        modalDate = iso;
+        renderModalGrid();
+    };
+
+    window.closeModal = function() {
+        document.getElementById('sched-modal').style.display = 'none';
+        modalMealId = null;
+    };
+
+    window.confirmModalSchedule = function() {
+        if (!modalDate || !modalMealId) return;
+        const meal = meals.find(m => m.id === modalMealId);
+        if (!meal) return;
+        const slot = document.getElementById('modal-slot').value;
+        const day = normalizeDay(modalDate);
+        const selectedSides = Array.from(document.querySelectorAll('.m-side-cb:checked')).map(c => Number(c.value));
+
+        if (meal.type === 'side') {
+            const cur = day[slot] || { mealId: null, sides: [] };
+            cur.sides = Array.from(new Set([...(cur.sides || []), meal.id])).slice(0, 2);
+            day[slot] = cur;
+        } else {
+            day[slot] = { mealId: meal.id, sides: selectedSides };
+        }
+
+        schedule[modalDate] = day;
+        persistSchedule();
+        closeModal();
+        renderCalendar();
+        renderDaySlots();
     };
 </script>
 
