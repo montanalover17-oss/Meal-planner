@@ -475,7 +475,7 @@
 
     <!-- 2. MENU -->
     <div id="menu" class="view">
-        <input type="search" id="menu-search" placeholder="Search recipes (e.g. egg breakfast, burrito)..." oninput="renderMenu()">
+        <input type="search" id="menu-search" placeholder="Search recipes (e.g. egg breakfast, burrito)..." oninput="renderMenu()" onkeydown="handleSearchKey(event)">
         <div class="chips">
             <button type="button" class="chip active" onclick="setFilter('all', this)">All</button>
             <button type="button" class="chip" onclick="setFilter('breakfast', this)">Breakfast</button>
@@ -1246,6 +1246,14 @@
         renderMenu();
     };
 
+    window.handleSearchKey = function(ev) {
+        if (ev.key === 'Enter') {
+            ev.preventDefault();
+            renderMenu();
+            ev.target.blur();
+        }
+    };
+
     function searchTokens(term) {
         const clean = term.toLowerCase().replace(/[^a-z0-9]+/g, '');
         if (!clean) return [];
@@ -1271,6 +1279,10 @@
 
     function textHasAnyVariant(haystack, variants) {
         return variants.some(v => haystack.includes(v));
+    }
+
+    function escapeRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
     function scoreRecipeMatch(item, rawQuery) {
@@ -1309,7 +1321,8 @@
             if (inTitle) {
                 totalScore += 100;
                 const wLower = word.toLowerCase();
-                if (titleText.startsWith(wLower) || new RegExp(`\\b${wLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(titleText)) {
+                const wordBoundary = new RegExp('(^|[^a-z0-9])' + escapeRegex(wLower));
+                if (titleText.startsWith(wLower) || wordBoundary.test(titleText)) {
                     totalScore += 25;
                 }
             }
@@ -1325,7 +1338,7 @@
         return totalScore;
     }
 
-    function renderMenu() {
+    window.renderMenu = function() {
         const q = (document.getElementById('menu-search')?.value || '').trim();
         const filtered = meals.filter(m => {
             const t = m.type || 'meal';
@@ -1373,7 +1386,7 @@
                 </div>
             </div>`;
         }).join('');
-    }
+    };
 
     /* Cook Mode */
     function loadCookDates() {
