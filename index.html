@@ -121,9 +121,19 @@
             font-size: 0.82rem;
             cursor: pointer;
         }
+        .btn-link {
+            background: none;
+            border: none;
+            padding: 0;
+            color: var(--muted);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+        }
 
         label { display: block; font-size: 0.84rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
-        input[type="text"], input[type="search"], input[type="date"], select, textarea {
+        input[type="text"], input[type="number"], input[type="search"], input[type="date"], select, textarea {
             width: 100%;
             padding: 11px;
             margin-bottom: 12px;
@@ -194,7 +204,7 @@
         .dot-l { width: 6px; height: 6px; border-radius: 50%; background: var(--lunch); }
         .dot-d { width: 6px; height: 6px; border-radius: 50%; background: var(--dinner); }
 
-        /* Meal Slots */
+        /* Meal Slots & Tags */
         .slot-row {
             background: #f8fafc;
             border: 1px solid var(--border);
@@ -205,6 +215,13 @@
         .slot-head {
             display: flex;
             justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
             align-items: center;
             margin-bottom: 6px;
         }
@@ -220,6 +237,25 @@
         .b-lunch { background: #e0f2fe; color: #0369a1; }
         .b-dinner { background: #dcfce7; color: #15803d; }
         .b-side { background: #e0e7ff; color: #3730a3; }
+        .time-pill {
+            display: inline-block;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #334155;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 2px 7px;
+            border-radius: 5px;
+        }
+        .time-warn {
+            display: inline-block;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #9a3412;
+            background: #ffedd5;
+            padding: 2px 7px;
+            border-radius: 5px;
+        }
         .last-tag {
             display: inline-block;
             font-size: 0.74rem;
@@ -227,7 +263,6 @@
             background: #fef3c7;
             padding: 2px 7px;
             border-radius: 5px;
-            margin-bottom: 6px;
         }
         .sync-pill {
             font-size: 0.72rem;
@@ -236,7 +271,7 @@
         }
 
         /* Chips & Checklists */
-        .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+        .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 6px; }
         .chip {
             padding: 7px 12px;
             border-radius: 999px;
@@ -248,6 +283,13 @@
             white-space: nowrap;
         }
         .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        .menu-subbar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+            padding-right: 2px;
+        }
 
         .check-list {
             border: 1px solid #cbd5e1;
@@ -325,6 +367,36 @@
             justify-content: space-between;
         }
         .mini-cell.picked { background: #eff6ff; border: 2px solid #2563eb; }
+
+        /* Export / Import Controls */
+        .mode-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+        .mode-tab {
+            flex: 1;
+            padding: 9px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #f8fafc;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .mode-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .pick-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+        .pick-actions { display: flex; gap: 6px; }
+        .preview-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 0.84rem;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
     </style>
 </head>
 <body>
@@ -335,6 +407,7 @@
             <h2>Meal & Grocery Planner</h2>
             <p>Sign in with an approved Google account to sync your household menu and calendar.</p>
             <button type="button" id="google-signin-btn" class="btn-primary">Continue with Google</button>
+            <button type="button" id="reset-app-btn" class="btn-soft" style="width:100%; margin-top:8px;">Reset App Data</button>
             <p id="auth-error" style="color:#dc2626; font-size:0.84rem; margin:10px 0 0 0; display:none;"></p>
         </div>
     </div>
@@ -387,7 +460,7 @@
             </div>
             <label for="slot-meal-select">Choose Recipe</label>
             <select id="slot-meal-select" onchange="refreshSlotSides()"></select>
-            <div id="slot-last-planned"></div>
+            <div id="slot-last-planned" class="meta-row"></div>
 
             <div id="slot-sides-box" style="display:none;">
                 <label id="slot-sides-label">Sides (up to 2)</label>
@@ -408,6 +481,9 @@
             <button type="button" class="chip" onclick="setFilter('lunch', this)">Lunch</button>
             <button type="button" class="chip" onclick="setFilter('meal', this)">Dinner</button>
             <button type="button" class="chip" onclick="setFilter('side', this)">Sides</button>
+        </div>
+        <div class="menu-subbar">
+            <button type="button" class="btn-link" onclick="openIoModal('export')">Export / Import</button>
         </div>
         <div id="menu-list"></div>
         <div style="display:flex; justify-content:flex-end; margin-top:16px; padding:0 4px;">
@@ -478,6 +554,9 @@
             <label for="r-name">Name</label>
             <input type="text" id="r-name" placeholder="e.g., Sheet Pan Gnocchi">
 
+            <label for="r-cook-mins">Cook Time in Minutes (Optional)</label>
+            <input type="number" id="r-cook-mins" min="1" max="999" step="1" placeholder="Leave blank if not needed">
+
             <div id="r-sides-wrap">
                 <label>Suggested Sides (Optional)</label>
                 <div id="r-sides-list" class="check-list"></div>
@@ -525,6 +604,71 @@
         </div>
     </div>
 
+    <!-- EXPORT / IMPORT MODAL -->
+    <div id="io-modal" class="modal-backdrop">
+        <div class="modal-sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="margin:0;">Export / Import Recipes</h3>
+                <button type="button" class="btn-soft" onclick="closeIoModal()">Close</button>
+            </div>
+
+            <div class="mode-tabs">
+                <button type="button" class="mode-tab active" id="io-tab-export" onclick="switchIoMode('export')">Export</button>
+                <button type="button" class="mode-tab" id="io-tab-import" onclick="switchIoMode('import')">Import</button>
+            </div>
+
+            <!-- EXPORT PANEL -->
+            <div id="io-export-panel">
+                <label for="io-scope">Recipes to Export</label>
+                <select id="io-scope" onchange="handleExportScopeChange()">
+                    <option value="all">All Recipes</option>
+                    <option value="breakfast">All Breakfasts</option>
+                    <option value="lunch">All Lunches</option>
+                    <option value="meal">All Dinners</option>
+                    <option value="side">All Sides</option>
+                    <option value="pick">Pick Recipes...</option>
+                </select>
+
+                <div id="io-pick-wrap" style="display:none;">
+                    <div class="pick-head">
+                        <label style="margin:0;">Select Recipes</label>
+                        <div class="pick-actions">
+                            <button type="button" class="btn-soft" style="padding:4px 8px; font-size:0.74rem;" onclick="setAllPickChecks(true)">Select All</button>
+                            <button type="button" class="btn-soft" style="padding:4px 8px; font-size:0.74rem;" onclick="setAllPickChecks(false)">Clear</button>
+                        </div>
+                    </div>
+                    <div id="io-pick-list" class="check-list" style="max-height:150px;"></div>
+                </div>
+
+                <label for="io-format">Format</label>
+                <select id="io-format" onchange="refreshExportOutput()">
+                    <option value="text">Clean Text (Easy to read &amp; edit)</option>
+                    <option value="json">JSON (Exact backup &amp; round-trip)</option>
+                </select>
+
+                <label for="io-export-out">Output</label>
+                <textarea id="io-export-out" rows="8" readonly></textarea>
+
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn-primary" style="flex:1;" onclick="copyExportOutput()">Copy</button>
+                    <button type="button" class="btn-soft" style="flex:1; padding:12px;" onclick="downloadExportOutput()">Download</button>
+                </div>
+            </div>
+
+            <!-- IMPORT PANEL -->
+            <div id="io-import-panel" style="display:none;">
+                <label for="io-import-in">Paste Edited Text or JSON</label>
+                <textarea id="io-import-in" rows="8" placeholder="Paste recipe text or JSON exported from this app..."></textarea>
+
+                <button type="button" class="btn-soft" style="width:100%; padding:10px; margin-bottom:10px;" onclick="previewImport()">Preview Import</button>
+
+                <div id="io-preview" class="preview-box" style="display:none;"></div>
+
+                <button type="button" id="io-apply-btn" class="btn-primary" style="display:none;" onclick="applyImport()">Apply Import</button>
+            </div>
+        </div>
+    </div>
+
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
@@ -550,7 +694,19 @@
         appId: "1:774581635735:web:6c319f9101d48a927837d2"
     };
 
-    const CACHE_KEY = "meal_planner_cache_v1";
+    const CACHE_KEY = "meal_planner_cache_v2";
+
+    function cleanLegacyCache() {
+        try {
+            Object.keys(localStorage).forEach((k) => {
+                if (k.startsWith("meal_planner_cache_") && k !== CACHE_KEY) {
+                    localStorage.removeItem(k);
+                }
+            });
+        } catch {}
+    }
+
+    cleanLegacyCache();
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -567,6 +723,7 @@
     let currentSlot = 'dinner';
     let activeFilter = 'all';
     let calMode = 'week';
+    let stagedImport = null;
 
     let nowDate = new Date();
     let viewYear = nowDate.getFullYear();
@@ -576,6 +733,20 @@
     let modalYear = nowDate.getFullYear();
     let modalMonth = nowDate.getMonth();
     let modalDate = null;
+
+    function parseCookMins(val) {
+        const n = Number(val);
+        return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+    }
+
+    function fmtCookMins(mins) {
+        const n = parseCookMins(mins);
+        if (!n) return '';
+        if (n < 60) return `${n} min`;
+        const h = Math.floor(n / 60);
+        const rem = n % 60;
+        return rem ? `${h}h ${rem}m` : `${h}h`;
+    }
 
     function showAuthError(msg) {
         const err = document.getElementById('auth-error');
@@ -601,6 +772,7 @@
 
     function clearLocalCache() {
         try {
+            cleanLegacyCache();
             localStorage.removeItem(CACHE_KEY);
         } catch {}
     }
@@ -631,6 +803,13 @@
     }
 
     document.getElementById('google-signin-btn').addEventListener('click', handleGoogleSignIn);
+
+    document.getElementById('reset-app-btn').addEventListener('click', async () => {
+        clearLocalCache();
+        try { sessionStorage.clear(); } catch {}
+        try { await signOut(auth); } catch {}
+        location.reload();
+    });
 
     window.logoutUser = async function() {
         clearLocalCache();
@@ -910,14 +1089,27 @@
         document.getElementById('day-slots').innerHTML = slots.map(s => {
             const entry = day[s.key];
             const recipe = entry?.mealId ? meals.find(m => m.id === entry.mealId) : null;
-            let sidesText = '';
+            const mainMins = parseCookMins(recipe?.cookMinutes);
+            const mainTimeHtml = mainMins ? ` <span class="time-pill">${fmtCookMins(mainMins)}</span>` : '';
+
+            let sidesHtml = '';
             if (entry?.sides?.length) {
-                const sNames = entry.sides.map(id => meals.find(m => m.id === id)?.name).filter(Boolean);
-                if (sNames.length) sidesText = `<div style="margin-top:5px;"><span class="badge b-side">+ ${sNames.join(' & ')}</span></div>`;
+                const sideItems = entry.sides.map(id => meals.find(m => m.id === id)).filter(Boolean);
+                if (sideItems.length) {
+                    const formattedSides = sideItems.map(side => {
+                        const sMins = parseCookMins(side.cookMinutes);
+                        if (!sMins) return side.name;
+                        const slower = mainMins && sMins > mainMins;
+                        const warn = slower ? ` <span class="time-warn">${fmtCookMins(sMins)} · start first</span>` : ` <span class="time-pill">${fmtCookMins(sMins)}</span>`;
+                        return `${side.name}${warn}`;
+                    });
+                    sidesHtml = `<div style="margin-top:6px; font-size:0.84rem;"><span class="badge b-side">Sides</span> ${formattedSides.join(' · ')}</div>`;
+                }
             }
-            const hasContent = Boolean(recipe || sidesText);
+
+            const hasContent = Boolean(recipe || sidesHtml);
             const content = hasContent
-                ? `<div style="font-weight:600; font-size:0.96rem;">${recipe ? recipe.name : 'Sides Only'}</div>${sidesText}`
+                ? `<div style="font-weight:600; font-size:0.96rem;">${recipe ? `${recipe.name}${mainTimeHtml}` : 'Sides Only'}</div>${sidesHtml}`
                 : `<div style="font-size:0.86rem; color:var(--muted);">Not planned</div>`;
 
             return `<div class="slot-row">
@@ -951,7 +1143,11 @@
 
         sel.innerHTML = ordered.map(m => {
             const last = lastPlannedISO(m.id);
-            return `<option value="${m.id}">${m.name}${last ? ` (${fmtLastPlanned(last)})` : ''}</option>`;
+            const tStr = fmtCookMins(m.cookMinutes);
+            const parts = [];
+            if (tStr) parts.push(tStr);
+            if (last) parts.push(fmtLastPlanned(last));
+            return `<option value="${m.id}">${m.name}${parts.length ? ` (${parts.join(' · ')})` : ''}</option>`;
         }).join('');
 
         const cur = normalizeDay(selectedDate)[slotKey];
@@ -962,9 +1158,11 @@
     window.refreshSlotSides = function() {
         const mealId = Number(document.getElementById('slot-meal-select').value);
         const last = lastPlannedISO(mealId);
-        document.getElementById('slot-last-planned').innerHTML = `<span class="last-tag">Last planned: ${fmtLastPlanned(last)}</span>`;
-
         const recipe = meals.find(m => m.id === mealId);
+        const mainMins = parseCookMins(recipe?.cookMinutes);
+        const mainTimeBadge = mainMins ? `<span class="time-pill">Main: ${fmtCookMins(mainMins)}</span>` : '';
+        document.getElementById('slot-last-planned').innerHTML = `<span class="last-tag">Last planned: ${fmtLastPlanned(last)}</span>${mainTimeBadge}`;
+
         const box = document.getElementById('slot-sides-box');
         const list = document.getElementById('slot-sides-list');
         const allSides = meals.filter(m => m.type === 'side');
@@ -983,9 +1181,14 @@
         box.style.display = 'block';
         list.innerHTML = orderedSides.map(s => {
             const isSuggested = suggested.includes(s);
+            const sMins = parseCookMins(s.cookMinutes);
+            const slower = sMins && mainMins && sMins > mainMins;
+            const timeTag = sMins
+                ? (slower ? ` <span class="time-warn">${fmtCookMins(sMins)} · longer</span>` : ` <span class="time-pill">${fmtCookMins(sMins)}</span>`)
+                : '';
             return `<label class="check-opt">
                 <input type="checkbox" class="slot-side-cb" value="${s.id}" ${activeSides.includes(s.id) ? 'checked' : ''} onchange="capSides(this, '.slot-side-cb')">
-                <span>${s.name}${isSuggested ? ' <em style="font-size:0.76rem; color:var(--muted);">(suggested)</em>' : ''}</span>
+                <span>${s.name}${isSuggested ? ' <em style="font-size:0.76rem; color:var(--muted);">(suggested)</em>' : ''}${timeTag}</span>
             </label>`;
         }).join('');
     };
@@ -1070,10 +1273,11 @@
             const stepsHtml = steps.filter(Boolean).length
                 ? `<ol class="steps">${steps.filter(Boolean).map(st => `<li>${st}</li>`).join('')}</ol>` : '';
             const last = lastPlannedISO(item.id);
+            const tStr = fmtCookMins(item.cookMinutes);
+            const timeHtml = tStr ? `<span class="time-pill">${tStr}</span>` : '';
             return `<div class="card">
-                <div style="margin-bottom:6px;">${badgeMap[item.type || 'meal'] || badgeMap.meal}</div>
+                <div class="meta-row">${badgeMap[item.type || 'meal'] || badgeMap.meal}${timeHtml}<span class="last-tag">Last planned: ${fmtLastPlanned(last)}</span></div>
                 <h3>${item.name}</h3>
-                <span class="last-tag">Last planned: ${fmtLastPlanned(last)}</span>
                 <p><strong>Ingredients:</strong>\n${item.ingredients.join('\n')}</p>
                 ${stepsHtml ? `<p style="margin-bottom:4px;"><strong>Steps:</strong></p>${stepsHtml}` : ''}
                 <div style="display:flex; gap:6px; margin-top:10px;">
@@ -1122,14 +1326,21 @@
 
         slotMeta.forEach(({ key, label, cls }) => {
             const entry = d[key];
-            if (entry?.mealId) {
-                const m = meals.find(x => x.id === entry.mealId);
-                if (m) blocks.push({ label, cls, m });
+            const mainRecipe = entry?.mealId ? meals.find(x => x.id === entry.mealId) : null;
+            const mainMins = parseCookMins(mainRecipe?.cookMinutes);
+            if (mainRecipe) {
+                blocks.push({ label, cls, m: mainRecipe, warnHtml: '' });
             }
             if (entry?.sides?.length) {
                 entry.sides.forEach(id => {
                     const s = meals.find(x => x.id === id);
-                    if (s) blocks.push({ label: `${label} Side`, cls: 'b-side', m: s });
+                    if (s) {
+                        const sMins = parseCookMins(s.cookMinutes);
+                        const warnHtml = (sMins && mainMins && sMins > mainMins)
+                            ? `<span class="time-warn">Longer than main (${fmtCookMins(mainMins)}) · start first</span>`
+                            : '';
+                        blocks.push({ label: `${label} Side`, cls: 'b-side', m: s, warnHtml });
+                    }
                 });
             }
         });
@@ -1139,11 +1350,13 @@
             return;
         }
 
-        out.innerHTML = blocks.map(({ label, cls, m }) => {
+        out.innerHTML = blocks.map(({ label, cls, m, warnHtml }) => {
             const steps = Array.isArray(m.instructions) ? m.instructions : [m.instructions];
+            const tStr = fmtCookMins(m.cookMinutes);
+            const timeHtml = tStr ? `<span class="time-pill">${tStr}</span>` : '';
             return `<div class="card">
-                <span class="badge ${cls}">${label}</span>
-                <h3 style="margin-top:8px;">${m.name}</h3>
+                <div class="meta-row"><span class="badge ${cls}">${label}</span>${timeHtml}${warnHtml}</div>
+                <h3>${m.name}</h3>
                 <p style="margin-bottom:4px; font-weight:600; font-size:0.84rem; color:var(--muted);">Ingredients</p>
                 <div style="margin-bottom:10px;">${m.ingredients.map(ing => `<label class="tap-item" onclick="toggleTap(this, event)"><input type="checkbox"><span>${ing}</span></label>`).join('')}</div>
                 <p style="margin-bottom:4px; font-weight:600; font-size:0.84rem; color:var(--muted);">Steps</p>
@@ -1293,6 +1506,7 @@
 
         let mode = 'auto';
         let title = '';
+        let detectedMins = null;
         const ingLines = [];
         const stepLines = [];
 
@@ -1302,6 +1516,12 @@
         lines.forEach((line, idx) => {
             if (isIngHeader(line)) { mode = 'ing'; return; }
             if (isStepHeader(line)) { mode = 'step'; return; }
+
+            const timeMatch = line.match(/^(?:cook\s*time|prep\s*&\s*cook|total\s*time|time)\s*:\s*(\d+)\s*(?:m|min|mins|minutes)?$/i);
+            if (timeMatch && !detectedMins) {
+                detectedMins = parseCookMins(timeMatch[1]);
+                return;
+            }
 
             if (idx === 0 && !/^(\d+[\.)]|[-*•])\s+/.test(line) && !/^(cup|cups|tbsp|tsp|oz|lb|lbs|clove|cloves|can|cans|slice|slices)\b/i.test(line)) {
                 if (!title) { title = line; return; }
@@ -1320,6 +1540,7 @@
         });
 
         if (title) document.getElementById('r-name').value = title;
+        if (detectedMins) document.getElementById('r-cook-mins').value = String(detectedMins);
         if (ingLines.length) document.getElementById('r-ingredients').value = ingLines.join('\n');
         if (stepLines.length) document.getElementById('r-steps').value = stepLines.join('\n');
     };
@@ -1331,6 +1552,7 @@
         document.getElementById('raw-recipe-text').value = '';
         document.getElementById('r-type').value = 'meal';
         document.getElementById('r-name').value = '';
+        document.getElementById('r-cook-mins').value = '';
         document.getElementById('r-ingredients').value = '';
         document.getElementById('r-steps').value = '';
         toggleRecipeSides();
@@ -1360,6 +1582,8 @@
         document.getElementById('r-cancel').style.display = 'block';
         document.getElementById('r-type').value = item.type || 'meal';
         document.getElementById('r-name').value = item.name;
+        const mins = parseCookMins(item.cookMinutes);
+        document.getElementById('r-cook-mins').value = mins ? String(mins) : '';
         document.getElementById('r-ingredients').value = item.ingredients.join('\n');
         document.getElementById('r-steps').value = (Array.isArray(item.instructions) ? item.instructions : [item.instructions]).filter(Boolean).join('\n');
         toggleRecipeSides();
@@ -1372,6 +1596,7 @@
     window.saveRecipe = function() {
         const type = document.getElementById('r-type').value;
         const name = document.getElementById('r-name').value.trim();
+        const cookMinutes = parseCookMins(document.getElementById('r-cook-mins').value);
         const ingredients = document.getElementById('r-ingredients').value.split('\n').map(s => s.trim()).filter(Boolean);
         const instructions = document.getElementById('r-steps').value.split('\n').map(s => s.trim()).filter(Boolean);
         if (!name || !ingredients.length) return alert('Enter a name and at least one ingredient.');
@@ -1379,9 +1604,15 @@
         const compatibleSides = type === 'side' ? [] : Array.from(document.querySelectorAll('.r-side-cb:checked')).map(c => Number(c.value));
         if (editingId) {
             const item = meals.find(m => m.id === editingId);
-            if (item) Object.assign(item, { type, name, ingredients, instructions, compatibleSides });
+            if (item) {
+                Object.assign(item, { type, name, ingredients, instructions, compatibleSides });
+                if (cookMinutes) item.cookMinutes = cookMinutes;
+                else delete item.cookMinutes;
+            }
         } else {
-            meals.push({ id: Date.now(), type, name, ingredients, instructions, compatibleSides });
+            const entry = { id: Date.now(), type, name, ingredients, instructions, compatibleSides };
+            if (cookMinutes) entry.cookMinutes = cookMinutes;
+            meals.push(entry);
         }
         persistMeals();
         openView('menu', document.getElementById('nav-menu'));
@@ -1437,15 +1668,23 @@
             return;
         }
 
+        const mainMins = parseCookMins(meal.cookMinutes);
         const suggestedIds = meal.compatibleSides || [];
         const suggested = suggestedIds.map(x => allSides.find(s => s.id === x)).filter(Boolean);
         const ordered = [...suggested, ...allSides.filter(s => !suggested.includes(s))];
 
         sideWrap.style.display = 'block';
-        document.getElementById('modal-sides-list').innerHTML = ordered.map(s => `<label class="check-opt">
-            <input type="checkbox" class="m-side-cb" value="${s.id}" onchange="capSides(this, '.m-side-cb')">
-            <span>${s.name}${suggested.includes(s) ? ' <em style="font-size:0.76rem; color:var(--muted);">(suggested)</em>' : ''}</span>
-        </label>`).join('');
+        document.getElementById('modal-sides-list').innerHTML = ordered.map(s => {
+            const sMins = parseCookMins(s.cookMinutes);
+            const slower = sMins && mainMins && sMins > mainMins;
+            const timeTag = sMins
+                ? (slower ? ` <span class="time-warn">${fmtCookMins(sMins)} · longer</span>` : ` <span class="time-pill">${fmtCookMins(sMins)}</span>`)
+                : '';
+            return `<label class="check-opt">
+                <input type="checkbox" class="m-side-cb" value="${s.id}" onchange="capSides(this, '.m-side-cb')">
+                <span>${s.name}${suggested.includes(s) ? ' <em style="font-size:0.76rem; color:var(--muted);">(suggested)</em>' : ''}${timeTag}</span>
+            </label>`;
+        }).join('');
     };
 
     window.shiftModalMonth = function(step) {
@@ -1504,6 +1743,304 @@
         closeModal();
         renderCalendar();
         renderDaySlots();
+    };
+
+    /* Export / Import Modal */
+    const typeToLabel = (t) => ({ breakfast: 'Breakfast', lunch: 'Lunch', meal: 'Dinner', side: 'Side' }[t || 'meal'] || 'Dinner');
+    const labelToType = (lbl) => {
+        const s = (lbl || '').trim().toLowerCase();
+        if (s === 'breakfast') return 'breakfast';
+        if (s === 'lunch') return 'lunch';
+        if (s === 'side' || s === 'side dish') return 'side';
+        return 'meal';
+    };
+
+    window.openIoModal = function(mode = 'export') {
+        renderIoPickList();
+        switchIoMode(mode);
+        document.getElementById('io-modal').style.display = 'flex';
+    };
+
+    window.closeIoModal = function() {
+        document.getElementById('io-modal').style.display = 'none';
+        stagedImport = null;
+    };
+
+    window.switchIoMode = function(mode) {
+        const isExport = mode === 'export';
+        document.getElementById('io-tab-export').classList.toggle('active', isExport);
+        document.getElementById('io-tab-import').classList.toggle('active', !isExport);
+        document.getElementById('io-export-panel').style.display = isExport ? 'block' : 'none';
+        document.getElementById('io-import-panel').style.display = isExport ? 'none' : 'block';
+        if (isExport) refreshExportOutput();
+        else {
+            stagedImport = null;
+            document.getElementById('io-preview').style.display = 'none';
+            document.getElementById('io-apply-btn').style.display = 'none';
+        }
+    };
+
+    function renderIoPickList() {
+        const box = document.getElementById('io-pick-list');
+        if (!meals.length) {
+            box.innerHTML = `<span style="font-size:0.84rem; color:var(--muted);">No recipes available.</span>`;
+            return;
+        }
+        box.innerHTML = meals.map(m => `<label class="check-opt">
+            <input type="checkbox" class="io-pick-cb" value="${m.id}" onchange="refreshExportOutput()">
+            <span>${m.name} <em style="font-size:0.76rem; color:var(--muted);">(${typeToLabel(m.type)})</em></span>
+        </label>`).join('');
+    }
+
+    window.setAllPickChecks = function(checked) {
+        document.querySelectorAll('.io-pick-cb').forEach((cb) => {
+            cb.checked = checked;
+        });
+        refreshExportOutput();
+    };
+
+    window.handleExportScopeChange = function() {
+        const scope = document.getElementById('io-scope').value;
+        document.getElementById('io-pick-wrap').style.display = scope === 'pick' ? 'block' : 'none';
+        refreshExportOutput();
+    };
+
+    function selectedExportMeals() {
+        const scope = document.getElementById('io-scope').value;
+        if (scope === 'all') return [...meals];
+        if (scope === 'pick') {
+            const ids = new Set(Array.from(document.querySelectorAll('.io-pick-cb:checked')).map(c => Number(c.value)));
+            return meals.filter(m => ids.has(m.id));
+        }
+        return meals.filter(m => (m.type || 'meal') === scope);
+    }
+
+    function formatRecipesAsText(list) {
+        return list.map(m => {
+            const steps = (Array.isArray(m.instructions) ? m.instructions : [m.instructions]).filter(Boolean);
+            const sides = (m.compatibleSides || []).map(id => meals.find(x => x.id === id)?.name).filter(Boolean);
+            const mins = parseCookMins(m.cookMinutes);
+            const lines = [
+                `Title: ${m.name}`,
+                `Category: ${typeToLabel(m.type)}`,
+                `ID: ${m.id}`
+            ];
+            if (mins) lines.push(`Cook Time: ${mins} min`);
+            if (sides.length) lines.push(`Suggested Sides: ${sides.join(', ')}`);
+            lines.push('Ingredients:', ...m.ingredients.map(i => `- ${i}`));
+            if (steps.length) lines.push('Steps:', ...steps.map((s, idx) => `${idx + 1}. ${s}`));
+            return lines.join('\n');
+        }).join('\n\n---\n\n');
+    }
+
+    window.refreshExportOutput = function() {
+        const list = selectedExportMeals();
+        const fmt = document.getElementById('io-format').value;
+        const out = document.getElementById('io-export-out');
+        if (!list.length) {
+            out.value = '';
+            return;
+        }
+        if (fmt === 'json') {
+            out.value = JSON.stringify(list, null, 2);
+        } else {
+            out.value = formatRecipesAsText(list);
+        }
+    };
+
+    window.copyExportOutput = function() {
+        const val = document.getElementById('io-export-out').value;
+        if (!val) return alert('Nothing to copy for this selection.');
+        navigator.clipboard.writeText(val).then(() => alert('Copied export to clipboard.'));
+    };
+
+    window.downloadExportOutput = function() {
+        const val = document.getElementById('io-export-out').value;
+        if (!val) return alert('Nothing to download for this selection.');
+        const fmt = document.getElementById('io-format').value;
+        const scope = document.getElementById('io-scope').value;
+        const ext = fmt === 'json' ? 'json' : 'txt';
+        const mime = fmt === 'json' ? 'application/json' : 'text/plain';
+        const blob = new Blob([val], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `recipes-${scope}-${toISO(nowDate)}.${ext}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    function parseImportedTextBlocks(raw) {
+        const blocks = raw.split(/\n\s*---+\s*\n/i).map(b => b.trim()).filter(Boolean);
+        const parsed = [];
+
+        blocks.forEach((block, idx) => {
+            const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (!lines.length) return;
+
+            let name = '';
+            let type = 'meal';
+            let id = null;
+            let cookMinutes = null;
+            let suggestedNames = [];
+            let mode = 'auto';
+            const ingredients = [];
+            const instructions = [];
+
+            lines.forEach((line, lIdx) => {
+                const titleMatch = line.match(/^Title\s*:\s*(.+)$/i);
+                if (titleMatch) { name = titleMatch[1].trim(); return; }
+
+                const catMatch = line.match(/^Category\s*:\s*(.+)$/i);
+                if (catMatch) { type = labelToType(catMatch[1]); return; }
+
+                const idMatch = line.match(/^ID\s*:\s*(\d+)$/i);
+                if (idMatch) { id = Number(idMatch[1]); return; }
+
+                const timeMatch = line.match(/^Cook\s*Time\s*:\s*(\d+)\s*(?:m|min|mins|minutes)?$/i);
+                if (timeMatch) { cookMinutes = parseCookMins(timeMatch[1]); return; }
+
+                const sidesMatch = line.match(/^Suggested Sides\s*:\s*(.+)$/i);
+                if (sidesMatch) {
+                    suggestedNames = sidesMatch[1].split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+                    return;
+                }
+
+                if (/^Ingredients?\s*:?$/i.test(line)) { mode = 'ing'; return; }
+                if (/^(Steps?|Instructions?|Directions?)\s*:?$/i.test(line)) { mode = 'step'; return; }
+
+                if (!name && lIdx === 0 && !/^(\d+[\.)]|[-*•])\s+/.test(line)) {
+                    name = line;
+                    return;
+                }
+
+                const cleaned = line.replace(/^(\d+[\.)]|[-*•])\s+/, '').trim();
+                if (mode === 'ing') ingredients.push(cleaned);
+                else if (mode === 'step') instructions.push(cleaned);
+                else {
+                    const looksLikeStep = /^(preheat|heat|bake|roast|boil|simmer|stir|whisk|chop|dice|slice|cook|serve|combine|mix|add)\b/i.test(cleaned) || cleaned.length > 75;
+                    if (looksLikeStep) instructions.push(cleaned);
+                    else ingredients.push(cleaned);
+                }
+            });
+
+            if (name && ingredients.length) {
+                const entry = {
+                    id: id || (Date.now() + idx),
+                    type,
+                    name,
+                    ingredients,
+                    instructions,
+                    _suggestedNames: suggestedNames
+                };
+                if (cookMinutes) entry.cookMinutes = cookMinutes;
+                parsed.push(entry);
+            }
+        });
+
+        return parsed;
+    }
+
+    function parseImportPayload(raw) {
+        const trimmed = (raw || '').trim();
+        if (!trimmed) return [];
+        if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+            const obj = JSON.parse(trimmed);
+            const arr = Array.isArray(obj) ? obj : (Array.isArray(obj.meals) ? obj.meals : [obj]);
+            return arr.filter(x => x && String(x.name || '').trim() && Array.isArray(x.ingredients) && x.ingredients.length).map((x, idx) => {
+                const mins = parseCookMins(x.cookMinutes);
+                const item = {
+                    id: Number(x.id) || (Date.now() + idx),
+                    type: ['breakfast', 'lunch', 'meal', 'side'].includes(x.type) ? x.type : labelToType(x.type),
+                    name: String(x.name).trim(),
+                    ingredients: x.ingredients.map(i => String(i).trim()).filter(Boolean),
+                    instructions: Array.isArray(x.instructions) ? x.instructions.map(s => String(s).trim()).filter(Boolean) : (x.instructions ? [String(x.instructions).trim()] : []),
+                    compatibleSides: Array.isArray(x.compatibleSides) ? x.compatibleSides.map(Number).filter(Boolean) : []
+                };
+                if (mins) item.cookMinutes = mins;
+                return item;
+            });
+        }
+        return parseImportedTextBlocks(trimmed);
+    }
+
+    window.previewImport = function() {
+        const raw = document.getElementById('io-import-in').value || '';
+        const previewEl = document.getElementById('io-preview');
+        const applyBtn = document.getElementById('io-apply-btn');
+
+        let parsed = [];
+        try {
+            parsed = parseImportPayload(raw);
+        } catch (err) {
+            stagedImport = null;
+            applyBtn.style.display = 'none';
+            previewEl.style.display = 'block';
+            previewEl.style.color = '#b91c1c';
+            previewEl.textContent = `Could not parse input: ${err.message}`;
+            return;
+        }
+
+        if (!parsed.length) {
+            stagedImport = null;
+            applyBtn.style.display = 'none';
+            previewEl.style.display = 'block';
+            previewEl.style.color = '#b91c1c';
+            previewEl.textContent = 'No valid recipes found (each recipe needs a name and at least one ingredient).';
+            return;
+        }
+
+        let updates = 0;
+        let additions = 0;
+        const resolved = parsed.map(item => {
+            const matchById = meals.find(m => m.id === item.id);
+            const matchByName = !matchById && meals.find(m => m.name.trim().toLowerCase() === item.name.trim().toLowerCase());
+            const existing = matchById || matchByName;
+            if (existing) updates++;
+            else additions++;
+
+            const sides = Array.isArray(item.compatibleSides) && item.compatibleSides.length
+                ? item.compatibleSides
+                : (item._suggestedNames || []).map(n => meals.find(m => m.type === 'side' && m.name.toLowerCase() === n)?.id).filter(Boolean);
+
+            const mins = parseCookMins(item.cookMinutes);
+            const out = {
+                id: existing ? existing.id : item.id,
+                type: item.type,
+                name: item.name,
+                ingredients: item.ingredients,
+                instructions: item.instructions,
+                compatibleSides: item.type === 'side' ? [] : sides
+            };
+            if (mins) out.cookMinutes = mins;
+            return out;
+        });
+
+        stagedImport = resolved;
+        previewEl.style.display = 'block';
+        previewEl.style.color = 'var(--text)';
+        previewEl.innerHTML = `<strong>Ready to import ${resolved.length} recipe(s):</strong><br>` +
+            `• <strong>${additions}</strong> new recipe(s) will be added<br>` +
+            `• <strong>${updates}</strong> existing recipe(s) will be updated (matched by ID or name)`;
+        applyBtn.style.display = 'block';
+    };
+
+    window.applyImport = function() {
+        if (!stagedImport || !stagedImport.length) return;
+        stagedImport.forEach(incoming => {
+            const idx = meals.findIndex(m => m.id === incoming.id || m.name.trim().toLowerCase() === incoming.name.trim().toLowerCase());
+            if (idx >= 0) {
+                const updated = { ...meals[idx], ...incoming, id: meals[idx].id };
+                if (!incoming.cookMinutes) delete updated.cookMinutes;
+                meals[idx] = updated;
+            } else {
+                meals.push(incoming);
+            }
+        });
+        persistMeals();
+        renderMenu();
+        closeIoModal();
+        alert(`Imported ${stagedImport.length} recipe(s).`);
     };
 </script>
 
