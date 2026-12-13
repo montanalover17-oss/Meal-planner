@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Meal & Grocery Planner</title>
@@ -26,7 +26,7 @@
             background: var(--bg);
             color: var(--text);
             margin: 0 auto;
-            padding: 10px 12px 40px 12px;
+            padding: 0 12px 40px 12px;
             max-width: 600px;
         }
 
@@ -59,7 +59,8 @@
             position: sticky;
             top: 0;
             background: var(--bg);
-            padding: 6px 0 10px 0;
+            padding: calc(env(safe-area-inset-top, 0px) + 8px) 0 10px 0;
+            border-bottom: 1px solid var(--border);
             z-index: 100;
         }
         .nav-btn {
@@ -76,7 +77,7 @@
         }
         .nav-btn.active { background: var(--primary); color: #fff; }
 
-        .view { display: none; }
+        .view { display: none; padding-top: 10px; }
         .view.active { display: block; }
 
         .card {
@@ -474,7 +475,7 @@
 
     <!-- 2. MENU -->
     <div id="menu" class="view">
-        <input type="search" id="menu-search" placeholder="Search recipes..." oninput="renderMenu()">
+        <input type="search" id="menu-search" placeholder="Search recipes (e.g. egg breakfast, burrito)..." oninput="renderMenu()">
         <div class="chips">
             <button type="button" class="chip active" onclick="setFilter('all', this)">All</button>
             <button type="button" class="chip" onclick="setFilter('breakfast', this)">Breakfast</button>
@@ -807,7 +808,7 @@
         clearLocalCache();
         try { sessionStorage.clear(); } catch {}
         try { await signOut(auth); } catch {}
-        location.reload();
+        window.location.replace(window.location.pathname + '?reset=' + Date.now());
     });
 
     window.logoutUser = async function() {
@@ -1237,7 +1238,7 @@
         renderCookMode();
     };
 
-    /* Menu */
+    /* Smart Menu Search & Filter */
     window.setFilter = function(f, btn) {
         activeFilter = f;
         document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
@@ -1245,14 +1246,100 @@
         renderMenu();
     };
 
+    function searchTokens(term) {
+        const clean = term.toLowerCase().replace(/[^a-z0-9]+/g, '');
+        if (!clean) return [];
+        const variants = new Set([clean]);
+        if (clean.length > 3 && clean.endsWith('ies')) {
+            variants.add(clean.slice(0, -3) + 'y');
+        }
+        if (clean.length > 3 && clean.endsWith('es')) {
+            variants.add(clean.slice(0, -2));
+        }
+        if (clean.length > 2 && clean.endsWith('s') && !clean.endsWith('ss')) {
+            variants.add(clean.slice(0, -1));
+        }
+        if (clean.length > 2 && clean.endsWith('y') && !/[aeiou]y$/.test(clean)) {
+            variants.add(clean.slice(0, -1) + 'ies');
+        }
+        if (!clean.endsWith('s')) {
+            variants.add(clean + 's');
+            variants.add(clean + 'es');
+        }
+        return Array.from(variants);
+    }
+
+    function textHasAnyVariant(haystack, variants) {
+        return variants.some(v => haystack.includes(v));
+    }
+
+    function scoreRecipeMatch(item, rawQuery) {
+        const words = rawQuery.trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return 0;
+
+        const type = item.type || 'meal';
+        const categoryWords = {
+            breakfast: 'breakfast morning',
+            lunch: 'lunch midday',
+            meal: 'dinner supper meal entree main',
+            side: 'side dish accompaniment'
+        }[type] || 'dinner meal';
+
+        const titleText = (item.name || '').toLowerCase();
+        const ingredientsText = (item.ingredients || []).join(' ').toLowerCase();
+        const steps = Array.isArray(item.instructions) ? item.instructions : [item.instructions];
+        const stepsText = steps.filter(Boolean).join(' ').toLowerCase();
+        const metaText = `${categoryWords} ${type}`.toLowerCase();
+
+        let totalScore = 0;
+
+        for (const word of words) {
+            const variants = searchTokens(word);
+            if (!variants.length) continue;
+
+            const inTitle = textHasAnyVariant(titleText, variants);
+            const inIngredients = textHasAnyVariant(ingredientsText, variants);
+            const inSteps = textHasAnyVariant(stepsText, variants);
+            const inMeta = textHasAnyVariant(metaText, variants);
+
+            if (!inTitle && !inIngredients && !inSteps && !inMeta) {
+                return null;
+            }
+
+            if (inTitle) {
+                totalScore += 100;
+                const wLower = word.toLowerCase();
+                if (titleText.startsWith(wLower) || new RegExp(`\\b${wLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(titleText)) {
+                    totalScore += 25;
+                }
+            }
+            if (inIngredients) totalScore += 30;
+            if (inSteps) totalScore += 15;
+            if (inMeta) totalScore += 10;
+        }
+
+        if (titleText.includes(rawQuery.trim().toLowerCase())) {
+            totalScore += 40;
+        }
+
+        return totalScore;
+    }
+
     function renderMenu() {
-        const q = (document.getElementById('menu-search')?.value || '').trim().toLowerCase();
-        const items = meals.filter(m => {
+        const q = (document.getElementById('menu-search')?.value || '').trim();
+        const filtered = meals.filter(m => {
             const t = m.type || 'meal';
-            if (activeFilter !== 'all' && t !== activeFilter) return false;
-            if (!q) return true;
-            return m.name.toLowerCase().includes(q) || m.ingredients.some(i => i.toLowerCase().includes(q));
+            return activeFilter === 'all' || t === activeFilter;
         });
+
+        let items = filtered;
+        if (q) {
+            items = filtered
+                .map((item, idx) => ({ item, idx, score: scoreRecipeMatch(item, q) }))
+                .filter(entry => entry.score !== null)
+                .sort((a, b) => (b.score - a.score) || (a.idx - b.idx))
+                .map(entry => entry.item);
+        }
 
         const listEl = document.getElementById('menu-list');
         if (!items.length) {
