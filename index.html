@@ -785,17 +785,16 @@
     async function handleGoogleSignIn() {
         const err = document.getElementById('auth-error');
         if (err) err.style.display = 'none';
-        const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
         try {
             await setPersistence(auth, browserLocalPersistence);
-            if (isTouch) {
-                await signInWithRedirect(auth, provider);
-            } else {
-                await signInWithPopup(auth, provider);
-            }
+            await signInWithPopup(auth, provider);
         } catch (e) {
-            if (!isTouch && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) {
-                await signInWithRedirect(auth, provider);
+            if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
+                try {
+                    await signInWithRedirect(auth, provider);
+                } catch (re) {
+                    showAuthError(re.message || String(re));
+                }
             } else {
                 showAuthError(e.message || String(e));
             }
