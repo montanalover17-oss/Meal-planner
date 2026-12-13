@@ -475,7 +475,7 @@
 
     <!-- 2. MENU -->
     <div id="menu" class="view">
-        <input type="search" id="menu-search" placeholder="Search recipes (e.g. egg breakfast, burrito)..." oninput="renderMenu()" onkeydown="handleSearchKey(event)">
+        <input type="search" id="menu-search" placeholder="Search recipes (e.g. egg breakfast, burrito)..." oninput="window.renderMenu && window.renderMenu()" onkeydown="window.handleSearchKey && window.handleSearchKey(event)">
         <div class="chips">
             <button type="button" class="chip active" onclick="setFilter('all', this)">All</button>
             <button type="button" class="chip" onclick="setFilter('breakfast', this)">Breakfast</button>
@@ -833,7 +833,7 @@
             schedule = cached.schedule && typeof cached.schedule === 'object' ? cached.schedule : {};
             overlay.style.display = 'none';
             setSyncLabel('Syncing...');
-            renderMenu();
+            window.renderMenu();
             renderCalendar();
             renderDaySlots();
         }
@@ -854,7 +854,7 @@
             const raw = snap.val();
             meals = raw ? (Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw)) : [];
             writeLocalCache();
-            renderMenu();
+            window.renderMenu();
             renderCalendar();
             renderDaySlots();
         }, () => {
@@ -959,7 +959,7 @@
             renderDaySlots();
             closeSlotEditor();
         } else if (viewId === 'menu') {
-            renderMenu();
+            window.renderMenu();
         } else if (viewId === 'cook') {
             loadCookDates();
         } else if (viewId === 'groceries') {
@@ -1243,14 +1243,14 @@
         activeFilter = f;
         document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
         btn.classList.add('active');
-        renderMenu();
+        window.renderMenu();
     };
 
     window.handleSearchKey = function(ev) {
         if (ev.key === 'Enter') {
             ev.preventDefault();
-            renderMenu();
-            ev.target.blur();
+            window.renderMenu();
+            if (ev.target && typeof ev.target.blur === 'function') ev.target.blur();
         }
     };
 
@@ -1281,8 +1281,14 @@
         return variants.some(v => haystack.includes(v));
     }
 
-    function escapeRegex(str) {
-        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    function startsAtWordInTitle(titleText, word) {
+        if (titleText.startsWith(word)) return true;
+        for (let i = 1; i < titleText.length; i++) {
+            const prev = titleText[i - 1];
+            const isBoundary = !((prev >= 'a' && prev <= 'z') || (prev >= '0' && prev <= '9'));
+            if (isBoundary && titleText.slice(i).startsWith(word)) return true;
+        }
+        return false;
     }
 
     function scoreRecipeMatch(item, rawQuery) {
@@ -1320,9 +1326,7 @@
 
             if (inTitle) {
                 totalScore += 100;
-                const wLower = word.toLowerCase();
-                const wordBoundary = new RegExp('(^|[^a-z0-9])' + escapeRegex(wLower));
-                if (titleText.startsWith(wLower) || wordBoundary.test(titleText)) {
+                if (startsAtWordInTitle(titleText, word.toLowerCase())) {
                     totalScore += 25;
                 }
             }
@@ -1737,7 +1741,7 @@
         });
         persistMeals();
         persistSchedule();
-        renderMenu();
+        window.renderMenu();
         renderCalendar();
         renderDaySlots();
     };
@@ -2137,7 +2141,7 @@
             }
         });
         persistMeals();
-        renderMenu();
+        window.renderMenu();
         closeIoModal();
         alert(`Imported ${stagedImport.length} recipe(s).`);
     };
