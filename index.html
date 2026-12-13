@@ -145,6 +145,11 @@
             background: #fff;
             color: var(--text);
         }
+        .mini-search {
+            padding: 9px 11px !important;
+            margin-bottom: 8px !important;
+            font-size: 15px !important;
+        }
 
         /* Calendar Strip & Grid */
         .cal-top {
@@ -459,6 +464,8 @@
                 <h3 id="editor-heading" style="margin:0; color:#2563eb;">Edit Meal</h3>
                 <button type="button" class="btn-soft" onclick="closeSlotEditor()">Cancel</button>
             </div>
+            <label for="slot-meal-search">Filter Recipes</label>
+            <input type="search" id="slot-meal-search" class="mini-search" placeholder="Type recipe name or ingredient..." oninput="window.filterSlotRecipes && window.filterSlotRecipes()" onkeydown="window.handleFilterEnter && window.handleFilterEnter(event)">
             <label for="slot-meal-select">Choose Recipe</label>
             <select id="slot-meal-select" onchange="refreshSlotSides()"></select>
             <div id="slot-last-planned" class="meta-row"></div>
@@ -596,7 +603,8 @@
             </div>
 
             <div id="modal-sides-wrap" style="display:none;">
-                <label>Sides (up to 2)</label>
+                <label for="modal-sides-search">Sides (up to 2)</label>
+                <input type="search" id="modal-sides-search" class="mini-search" placeholder="Filter sides..." oninput="window.filterModalSides && window.filterModalSides()" onkeydown="window.handleFilterEnter && window.handleFilterEnter(event)">
                 <div id="modal-sides-list" class="check-list"></div>
             </div>
 
@@ -722,6 +730,7 @@
     let editingId = null;
     let modalMealId = null;
     let currentSlot = 'dinner';
+    let slotOrderedRecipes = [];
     let activeFilter = 'all';
     let calMode = 'week';
     let stagedImport = null;
@@ -1122,6 +1131,52 @@
         }).join('');
     }
 
+    function formatSlotRecipeOption(m) {
+        const last = lastPlannedISO(m.id);
+        const tStr = fmtCookMins(m.cookMinutes);
+        const parts = [];
+        if (tStr) parts.push(tStr);
+        if (last) parts.push(fmtLastPlanned(last));
+        return `<option value="${m.id}">${m.name}${parts.length ? ` (${parts.join(' · ')})` : ''}</option>`;
+    }
+
+    window.filterSlotRecipes = function() {
+        const q = (document.getElementById('slot-meal-search')?.value || '').trim();
+        const sel = document.getElementById('slot-meal-select');
+        const box = document.getElementById('slot-sides-box');
+
+        if (!slotOrderedRecipes.length) {
+            sel.innerHTML = `<option value="">Add a recipe first</option>`;
+            box.style.display = 'none';
+            return;
+        }
+
+        let matches = slotOrderedRecipes;
+        if (q) {
+            matches = slotOrderedRecipes
+                .map((item, idx) => ({ item, idx, score: scoreRecipeMatch(item, q) }))
+                .filter(entry => entry.score !== null)
+                .sort((a, b) => (b.score - a.score) || (a.idx - b.idx))
+                .map(entry => entry.item);
+        }
+
+        if (!matches.length) {
+            sel.innerHTML = `<option value="">No matching recipes</option>`;
+            document.getElementById('slot-last-planned').innerHTML = '';
+            box.style.display = 'none';
+            return;
+        }
+
+        sel.innerHTML = matches.map(formatSlotRecipeOption).join('');
+        const cur = normalizeDay(selectedDate)[currentSlot];
+        if (!q && cur?.mealId && matches.some(m => m.id === cur.mealId)) {
+            sel.value = cur.mealId;
+        } else {
+            sel.selectedIndex = 0;
+        }
+        refreshSlotSides();
+    };
+
     window.editSlot = function(slotKey) {
         currentSlot = slotKey;
         const slotTitle = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' }[slotKey];
@@ -1132,31 +1187,16 @@
 
         const primary = meals.filter(m => (slotKey === 'dinner' ? (m.type === 'meal' || !m.type) : m.type === slotKey));
         const secondary = meals.filter(m => m.type !== 'side' && !primary.includes(m));
-        const ordered = [...primary, ...secondary];
+        slotOrderedRecipes = [...primary, ...secondary];
 
-        const sel = document.getElementById('slot-meal-select');
-        if (!ordered.length) {
-            sel.innerHTML = `<option value="">Add a recipe first</option>`;
-            document.getElementById('slot-sides-box').style.display = 'none';
-            return;
-        }
-
-        sel.innerHTML = ordered.map(m => {
-            const last = lastPlannedISO(m.id);
-            const tStr = fmtCookMins(m.cookMinutes);
-            const parts = [];
-            if (tStr) parts.push(tStr);
-            if (last) parts.push(fmtLastPlanned(last));
-            return `<option value="${m.id}">${m.name}${parts.length ? ` (${parts.join(' · ')})` : ''}</option>`;
-        }).join('');
-
-        const cur = normalizeDay(selectedDate)[slotKey];
-        if (cur?.mealId) sel.value = cur.mealId;
-        refreshSlotSides();
+        const searchEl = document.getElementById('slot-meal-search');
+        if (searchEl) searchEl.value = '';
+        window.filterSlotRecipes();
     };
 
     window.refreshSlotSides = function() {
         const mealId = Number(document.getElementById('slot-meal-select').value);
+        if (!mealId) return;
         const last = lastPlannedISO(mealId);
         const recipe = meals.find(m => m.id === mealId);
         const mainMins = parseCookMins(recipe?.cookMinutes);
@@ -1250,6 +1290,13 @@
         if (ev.key === 'Enter') {
             ev.preventDefault();
             window.renderMenu();
+            if (ev.target && typeof ev.target.blur === 'function') ev.target.blur();
+        }
+    };
+
+    window.handleFilterEnter = function(ev) {
+        if (ev.key === 'Enter') {
+            ev.preventDefault();
             if (ev.target && typeof ev.target.blur === 'function') ev.target.blur();
         }
     };
@@ -1756,6 +1803,8 @@
         modalYear = nowDate.getFullYear();
         modalMonth = nowDate.getMonth();
         modalDate = selectedDate;
+        const sideSearch = document.getElementById('modal-sides-search');
+        if (sideSearch) sideSearch.value = '';
         renderModalGrid();
         refreshModalSides();
         document.getElementById('sched-modal').style.display = 'flex';
@@ -1771,24 +1820,42 @@
             return;
         }
 
+        const checkedIds = new Set(Array.from(document.querySelectorAll('.m-side-cb:checked')).map(c => Number(c.value)));
+        const q = (document.getElementById('modal-sides-search')?.value || '').trim();
         const mainMins = parseCookMins(meal.cookMinutes);
         const suggestedIds = meal.compatibleSides || [];
         const suggested = suggestedIds.map(x => allSides.find(s => s.id === x)).filter(Boolean);
-        const ordered = [...suggested, ...allSides.filter(s => !suggested.includes(s))];
+        let ordered = [...suggested, ...allSides.filter(s => !suggested.includes(s))];
+
+        if (q) {
+            ordered = ordered
+                .map((item, idx) => ({ item, idx, score: scoreRecipeMatch(item, q) }))
+                .filter(entry => entry.score !== null)
+                .sort((a, b) => (b.score - a.score) || (a.idx - b.idx))
+                .map(entry => entry.item);
+        }
 
         sideWrap.style.display = 'block';
+        if (!ordered.length) {
+            document.getElementById('modal-sides-list').innerHTML = `<span style="font-size:0.84rem; color:var(--muted);">No matching sides.</span>`;
+            return;
+        }
+
         document.getElementById('modal-sides-list').innerHTML = ordered.map(s => {
             const sMins = parseCookMins(s.cookMinutes);
             const slower = sMins && mainMins && sMins > mainMins;
             const timeTag = sMins
                 ? (slower ? ` <span class="time-warn">${fmtCookMins(sMins)} · longer</span>` : ` <span class="time-pill">${fmtCookMins(sMins)}</span>`)
                 : '';
+            const isChecked = checkedIds.has(s.id);
             return `<label class="check-opt">
-                <input type="checkbox" class="m-side-cb" value="${s.id}" onchange="capSides(this, '.m-side-cb')">
+                <input type="checkbox" class="m-side-cb" value="${s.id}" ${isChecked ? 'checked' : ''} onchange="capSides(this, '.m-side-cb')">
                 <span>${s.name}${suggested.includes(s) ? ' <em style="font-size:0.76rem; color:var(--muted);">(suggested)</em>' : ''}${timeTag}</span>
             </label>`;
         }).join('');
     };
+
+    window.filterModalSides = window.refreshModalSides;
 
     window.shiftModalMonth = function(step) {
         modalMonth += step;
